@@ -1,0 +1,3360 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f14">
+<meta name="description" content="Chat de Argentina: salas por provincias, comunidades, música, cine, gaming y más. Solo mayores de 18 años.">
+<title>Chat de Argentina</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg: #0d1117; --bg2:#15151d; --panel: #161b22; --panel2:#22222e; --border:#2a2a38;
+  --text:#f0f0f5; --muted:#9a9ab0; --accent:#7c5cff; --accent2:#5b3fd6; --active:#2a2445;
+  --green:#2ecc71; --red:#e74c3c; --yellow:#f39c12; --radius:14px;
+  --input-bg:#161b22; --input-text:#f0f0f5; --input-border:#2a2a38;
+  color-scheme: dark;
+}
+:root[data-theme="light"]{
+  --bg: #f5f6fa; --bg2:#eceef3; --panel: #ffffff; --panel2:#f0f1f5; --border:#e0e2ea;
+  --text:#14161a; --muted:#5b6270; --accent:#6c5ce7; --accent2:#5a4bd1; --active:#eceaff;
+  --input-bg:#ffffff; --input-text:#14161a; --input-border:#d0d3dc;
+  color-scheme: light;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden}
+body{font-family:-apple-system,'Segoe UI',Roboto,Inter,sans-serif;display:flex;font-size:15px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+
+#app{display:flex;width:100%;height:100dvh}
+
+#sidebar{width:280px;flex:none;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:transform .25s}
+.side-head{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.side-head .brand{font-size:17px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.side-head .brand::before{content:'💬';font-size:20px}
+.side-actions{display:flex;gap:6px}
+.icon-btn{width:34px;height:34px;border-radius:10px;background:var(--panel);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:15px;transition:background .15s}
+.icon-btn:hover{background:var(--panel2)}
+.side-body{flex:1;overflow-y:auto;padding:8px}
+.sec-title{padding:14px 10px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
+.room{display:flex;align-items:center;gap:10px;padding:9px 10px;margin:2px 0;border-radius:10px;color:var(--muted);cursor:pointer;transition:background .15s,color .15s;font-size:14px}
+.room:hover{background:var(--panel)}
+.room.active{background:var(--active);color:var(--accent);font-weight:600}
+.room.locked{opacity:.4;cursor:not-allowed}
+.room .r-icon{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none;background:var(--panel2)}
+.room.active .r-icon{background:var(--accent);color:#fff}
+.room .r-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-foot{padding:12px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--panel);margin-bottom:8px}
+.user-card .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;flex:none}
+.user-card .info{flex:1;min-width:0}
+.user-card .info .name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.user-card .info .status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:4px}
+.user-card .info .status::before{content:'●';font-size:8px}
+.side-link{display:block;text-align:center;padding:10px;border-radius:10px;background:var(--accent);color:#fff;font-size:13px;font-weight:600;text-decoration:none;margin-bottom:6px;cursor:pointer;width:100%}
+.side-link:hover{background:var(--accent2)}
+.side-link.secondary{background:var(--panel);color:var(--text);border:1px solid var(--border)}
+.side-link.secondary:hover{background:var(--panel2)}
+
+.apk-choice-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);margin-bottom:10px;text-decoration:none;color:var(--text);transition:border-color .15s,background .15s}
+.apk-choice-card:hover{border-color:var(--accent);background:var(--active)}
+.apk-choice-card b{display:block;font-size:14px;color:var(--text)}
+.apk-choice-card small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.apk-badge{padding:6px 10px;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+
+.slash-menu{position:fixed;left:20px;bottom:84px;z-index:185;width:min(380px,92vw);background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:6px;box-shadow:0 12px 36px rgba(0,0,0,.5);display:none;flex-direction:column;gap:2px}
+.slash-menu.show{display:flex}
+.slash-menu .sm-head{padding:6px 10px;font-size:11.5px;font-weight:700;color:var(--accent);border-bottom:1px solid var(--border);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center}
+.slash-opt{text-align:left;padding:9px 10px;border-radius:9px;display:flex;flex-direction:column;gap:2px}
+.slash-opt:hover,.slash-opt.selected{background:var(--active)}
+.slash-opt .cmd-title{font-size:13.5px;font-weight:700;color:var(--text)}
+.slash-opt .cmd-desc{font-size:11.5px;color:var(--muted)}
+
+.mention-menu{position:fixed;left:20px;bottom:84px;z-index:186;width:min(320px,90vw);max-height:240px;overflow-y:auto;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:6px;box-shadow:0 12px 36px rgba(0,0,0,.5);display:none;flex-direction:column;gap:2px}
+.mention-menu.show{display:flex}
+.mention-menu .mm-head{padding:6px 10px;font-size:11.5px;font-weight:700;color:var(--accent);border-bottom:1px solid var(--border);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center}
+.mention-opt{text-align:left;padding:8px 10px;border-radius:9px;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--text)}
+.mention-opt:hover{background:var(--active)}
+.mention-av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex:none}
+
+#sidebarBackdrop{display:none;position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.55)}
+
+#main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+.chat-head{padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chat-head-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chat-head .conn-pill{font-size:13px;font-weight:600;color:var(--green);display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--border)}
+.chat-head .conn-pill::before{content:'●';color:currentColor;font-size:9px}
+.reconnect-btn{display:none;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent);color:#fff;border:1px solid transparent;transition:background .15s,transform .12s}
+.reconnect-btn.show{display:inline-flex}
+.reconnect-btn:hover{background:var(--accent2)}
+.reconnect-btn:disabled{opacity:.6;cursor:not-allowed}
+.chat-head .actions{display:flex;gap:6px;align-items:center}
+
+#msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
+.sys-notice{text-align:center;font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--border);padding:8px 14px;border-radius:10px;margin:4px auto 10px;max-width:440px}
+.admin-form-box{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px}
+.admin-form-box input,.admin-form-box select{width:100%;padding:9px 12px;border-radius:8px;background:var(--input-bg);border:1px solid var(--input-border);color:var(--input-text);margin-bottom:8px;font-size:14px}
+.cmd-help-box{background:var(--panel2);border:1px dashed var(--accent);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;color:var(--muted);line-height:1.55}
+.cmd-help-box code{background:var(--panel);color:var(--accent);padding:1px 6px;border-radius:6px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+.ban-row-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ban-dur-inline{padding:6px 8px;border-radius:8px;background:var(--input-bg);border:1px solid var(--input-border);color:var(--input-text);font-size:12px}
+.msg{display:flex;gap:10px;padding:6px 8px;border-radius:10px;align-items:flex-start;transition:background .12s}
+.msg:hover{background:var(--panel)}
+.msg .av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;flex:none;cursor:pointer}
+.msg .body{flex:1;min-width:0}
+.msg .head{display:flex;gap:8px;align-items:baseline;margin-bottom:2px}
+.msg .head .name{font-weight:700;font-size:14px;color:var(--text);cursor:pointer}
+.msg .head .name:hover{color:var(--accent)}
+.msg .head .badge-role{font-size:10px;padding:1px 6px;border-radius:6px;background:var(--active);color:var(--accent);font-weight:700}
+.msg .head .time{font-size:11px;color:var(--muted)}
+.msg .text{font-size:15px;line-height:1.45;color:var(--text);word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg .text img.chat-img{max-width:280px;max-height:320px;object-fit:contain;border-radius:10px;display:block;margin-top:4px;cursor:zoom-in;border:1px solid var(--border);background:var(--panel2)}
+.msg .text .mention{color:var(--accent);font-weight:600;background:var(--active);padding:0 4px;border-radius:4px}
+.msg .text .mention.me{background:var(--accent);color:#fff}
+.msg .reply-preview{border-left:3px solid var(--accent);padding:2px 8px;margin-bottom:4px;font-size:12px;color:var(--muted);background:var(--panel2);border-radius:4px}
+.msg .reactions{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.msg .reactions .r{display:flex;align-items:center;gap:3px;padding:2px 7px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);font-size:12px;cursor:pointer}
+.msg .reactions .r.mine{background:var(--active);border-color:var(--accent)}
+.msg .actions{display:flex;gap:2px;margin-left:auto;opacity:0;transition:opacity .15s}
+.msg:hover .actions{opacity:1}
+.msg .actions button{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
+.msg .actions button:hover{background:var(--panel2);color:var(--text)}
+
+.typing{padding:0 20px 8px;font-size:12px;color:var(--muted);font-style:italic;min-height:20px}
+
+#composer{padding:12px 20px 16px;background:var(--bg2);border-top:1px solid var(--border)}
+.composer-row{display:flex;gap:8px;align-items:flex-end}
+.composer-input{flex:1;background:var(--input-bg);border:1px solid var(--input-border);border-radius:22px;padding:11px 16px;font-size:15px;color:var(--input-text);outline:none;resize:none;max-height:120px;line-height:1.4;font-family:inherit}
+.composer-input:focus{border-color:var(--accent)}
+.composer-input::placeholder{color:var(--muted)}
+.composer-input:disabled{opacity:.5;cursor:not-allowed}
+.send-btn{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;transition:transform .1s}
+.send-btn:hover{background:var(--accent2);transform:scale(1.05)}
+.send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.composer-tools{display:flex;gap:6px;margin-bottom:8px}
+.tool-btn{width:36px;height:36px;border-radius:10px;background:var(--panel);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:15px}
+.tool-btn:hover{background:var(--panel2)}
+
+#toasts{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:220;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:10px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--text);font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);animation:toastIn .2s;pointer-events:auto;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.ok{border-color:var(--green);color:var(--green)}
+.toast.err{border-color:var(--red);color:var(--red)}
+.toast.info{border-color:var(--accent);color:var(--accent)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+
+.modal{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal.show{display:flex}
+.modal-box{background:var(--panel);border:1px solid var(--border);border-radius:18px;max-width:500px;width:100%;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);font-weight:700;font-size:16px;color:var(--text)}
+.modal-body{padding:16px 20px;overflow-y:auto;font-size:14px;line-height:1.6;color:var(--text)}
+.modal-body ol{padding-left:20px;display:flex;flex-direction:column;gap:10px}
+.modal-body b{color:var(--accent)}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btn{padding:11px 20px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--border);background:var(--panel2);color:var(--text)}
+.btn:hover{background:var(--border)}
+.btn.primary{background:var(--accent);border-color:transparent;color:#fff}
+.btn.primary:hover{background:var(--accent2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.agree-row{display:flex;gap:10px;align-items:flex-start;padding:14px 22px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);cursor:pointer}
+.agree-row input{margin-top:2px;width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+
+#login{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:36px 32px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+.login-card .logo{font-size:52px;margin-bottom:12px}
+.login-card h1{font-size:24px;margin-bottom:6px;color:var(--text)}
+.login-card p{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.5}
+.login-card input{width:100%;padding:13px 16px;border:1px solid var(--input-border);border-radius:12px;background:var(--input-bg);color:var(--input-text);font-size:16px;outline:none;margin-bottom:12px}
+.login-card input:focus{border-color:var(--accent)}
+.login-card button{width:100%;padding:13px;border-radius:12px;background:var(--accent);color:#fff;font-size:16px;font-weight:600;margin-top:4px}
+.login-card button:hover{background:var(--accent2)}
+.login-card .err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
+.login-link-btn{background:none !important;color:var(--accent) !important;font-size:13px !important;font-weight:600 !important;padding:6px !important;margin-top:8px !important;text-decoration:underline}
+
+.reg-field{width:100%;padding:11px 14px;border:1px solid var(--input-border);border-radius:10px;background:var(--input-bg);color:var(--input-text);font-size:14px;outline:none;margin-bottom:10px}
+.reg-field:focus{border-color:var(--accent)}
+.reg-note{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.reg-err{color:var(--red);font-size:13px;min-height:18px;margin-top:6px}
+
+#lockScreen{position:fixed;inset:0;z-index:90;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px;text-align:center}
+#lockScreen .lbox{max-width:360px;color:var(--muted);font-size:14px;line-height:1.6}
+#lockScreen .lbox .big{font-size:56px;margin-bottom:14px}
+
+#kick{position:fixed;inset:0;z-index:250;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;gap:16px}
+#kick .icon{font-size:64px}
+#kick h2{font-size:24px;color:var(--red)}
+#kick p{color:var(--muted);font-size:14px;max-width:340px;line-height:1.6}
+
+.admin-panel{position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px}
+.admin-panel.show{display:flex}
+.admin-box{background:var(--panel);border:1px solid var(--border);border-radius:18px;max-width:560px;width:100%;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden}
+.admin-tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto}
+.admin-tab{padding:12px 18px;font-size:14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.admin-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.admin-content{padding:18px 22px;overflow-y:auto;flex:1}
+.admin-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--panel2);margin-bottom:8px;font-size:14px;flex-wrap:wrap}
+.admin-row .info{flex:1;min-width:160px}
+.admin-row .info b{color:var(--text)}
+.admin-row .info small{color:var(--muted);display:block;font-size:12px}
+.admin-row button{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;background:var(--red);color:#fff}
+.admin-row button.ok{background:var(--green)}
+
+@media(max-width:800px){
+  #sidebar{position:fixed;inset:0 auto 0 0;z-index:40;transform:translateX(-100%);width:290px;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  #sidebar.open{transform:none}
+  #sidebar.open ~ #sidebarBackdrop{display:block}
+  #closeSidebarBtn{display:flex !important}
+  #msgs{padding:14px}
+  .msg .text img.chat-img{max-width:220px}
+}
+
+.user-menu{position:fixed;z-index:200;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:6px;min-width:235px;max-height:85dvh;overflow-y:auto;box-shadow:0 12px 36px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px}
+.user-menu .um-head{padding:8px 10px;font-size:13px;font-weight:700;color:var(--accent);border-bottom:1px solid var(--border);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.user-menu .um-sep{height:1px;background:var(--border);margin:4px 6px}
+.user-menu .um-mod-label{padding:4px 10px 2px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--red)}
+.user-menu button{text-align:left;padding:9px 10px;border-radius:9px;font-size:13.5px;color:var(--text);display:flex;align-items:center;gap:8px}
+.user-menu button:hover{background:var(--panel2)}
+.user-menu button.danger{color:var(--red);font-weight:600}
+.online-user-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px;cursor:pointer;transition:background .12s}
+.online-user-row:hover{background:var(--active)}
+.online-user-row .ou-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex:none}
+.online-user-row .ou-name{flex:1;font-weight:600;font-size:14px;color:var(--text)}
+.online-user-row .ou-tag{font-size:11px;color:var(--muted)}
+.pv-banner{background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:14px 16px;margin:8px auto 12px;max-width:480px;width:100%;text-align:center}
+.pv-banner p{font-size:13.5px;color:var(--text);margin-bottom:10px;line-height:1.45}
+.pv-banner .pv-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+#gameModal{z-index:165}
+#gameModal .modal-box{max-width:440px}
+.game-status-bar{font-size:13px;color:var(--accent);font-weight:600;background:var(--panel2);padding:8px 12px;border-radius:10px;margin-bottom:12px;text-align:center}
+.game-kbd-row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px}
+.game-kbd-inp{padding:10px 12px;border-radius:10px;background:var(--input-bg);border:1px solid var(--accent);color:var(--input-text);font-size:16px;outline:none;text-align:center}
+.game-kbd-inp:focus{box-shadow:0 0 0 2px rgba(124,92,255,.3)}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="login-card">
+    <div class="logo">💬</div>
+    <h1>Chat de Argentina</h1>
+    <p>Ingresá tu nombre para entrar. Solo mayores de 18 años. Los mensajes son efímeros y no se recargan al volver.</p>
+    <input id="loginName" placeholder="escribí tu nombre de usuario " maxlength="20" autocomplete="off">
+    <input id="loginPin" type="password" placeholder="PIN (solo admin)" maxlength="20" autocomplete="off" style="display:none">
+    <input id="loginNickPass" type="password" placeholder="Contraseña del nick registrado" maxlength="40" autocomplete="off" style="display:none">
+    <button id="loginBtn">Entrar</button>
+    <button id="forgotPassBtn" class="login-link-btn" style="display:none" type="button">¿Olvidaste tu contraseña? Resetear con palabra clave</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<div class="modal" id="registerNickModal">
+  <div class="modal-box">
+    <div class="modal-head">🛡️ Registrar mi nick</div>
+    <div class="modal-body">
+      <p class="reg-note">Protegé tu nick (<b><span id="regNickPreview"></span></b>) sin email ni teléfono. Si no entrás durante <b>25 días corridos</b>, el registro se elimina y el nick queda libre.</p>
+      <input id="regPassInp" class="reg-field" type="password" placeholder="Elegí una contraseña (mín. 6 caracteres)" maxlength="40" autocomplete="new-password">
+      <input id="regPass2Inp" class="reg-field" type="password" placeholder="Repetí la contraseña" maxlength="40" autocomplete="new-password">
+      <input id="regKeyInp" class="reg-field" type="text" placeholder="Palabra clave secreta (mín. 4 caracteres, para resetear si olvidás)" maxlength="40" autocomplete="off">
+      <div class="reg-note" style="margin-bottom:0">⚠️ Guardá bien tu <b>palabra clave</b>: es la que te permite resetear la contraseña si la olvidás.</div>
+      <div class="reg-err" id="regNickErr"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="regNickCancel">Cancelar</button>
+      <button class="btn primary" id="regNickConfirm">Registrar nick</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="resetNickModal">
+  <div class="modal-box">
+    <div class="modal-head">🔑 Resetear contraseña del nick</div>
+    <div class="modal-body">
+      <p class="reg-note">Nick: <b><span id="resetNickName"></span></b>. Ingresá la <b>palabra clave</b> que definiste al registrarlo y elegí tu nueva contraseña.</p>
+      <input id="resetKeyInp" class="reg-field" type="text" placeholder="Tu palabra clave secreta" maxlength="40" autocomplete="off">
+      <input id="resetNewPassInp" class="reg-field" type="password" placeholder="Nueva contraseña (mín. 6 caracteres)" maxlength="40" autocomplete="new-password">
+      <div class="reg-err" id="resetNickErr"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="resetNickCancel">Cancelar</button>
+      <button class="btn primary" id="resetNickConfirm">Guardar nueva contraseña</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal único para descargar app-debug.apk -->
+<div class="modal" id="apkDownloadModal" style="z-index:215">
+  <div class="modal-box" style="max-width:430px">
+    <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center">
+      <span>📱 Descargar aplicación Android</span>
+      <button class="icon-btn" id="apkModalClose" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="reg-note">Se descargará el paquete <b>app-debug.apk</b>:</p>
+      <a class="apk-choice-card" id="dlDebugLink" href="./app-debug.apk" download="app-debug.apk">
+        <div>
+          <b>app-debug.apk</b>
+          <small>Paquete APK compilado para probar e instalar</small>
+        </div>
+        <span class="apk-badge">🛠️ Descargar APK</span>
+      </a>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="apkModalCloseFoot" type="button">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div id="lockScreen">
+  <div class="lbox">
+    <div class="big">🔒</div>
+    <p>Para entrar al chat tenés que leer y aceptar las reglas.</p>
+    <button class="btn primary" style="margin-top:16px" onclick="openRules()">📜 Ver reglas</button>
+  </div>
+</div>
+
+<div id="app">
+  <aside id="sidebar">
+    <div class="side-head">
+      <div class="brand">Chat Argentino</div>
+      <div class="side-actions">
+        <button class="icon-btn" id="themeBtn" title="Tema">🌙</button>
+        <button class="icon-btn" id="dmBtn" title="Nuevo privado">＋</button>
+        <button class="icon-btn" id="closeSidebarBtn" title="Cerrar menú" style="display:none">✕</button>
+      </div>
+    </div>
+    <div class="side-body" id="roomsList"></div>
+    <div class="side-foot">
+      <div class="user-card">
+        <div class="avatar" id="userAvatar">?</div>
+        <div class="info">
+          <div class="name" id="userName">—</div>
+          <div class="status" id="userStatus">en línea</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="adminBtn" style="display:none;width:100%;height:auto;padding:10px;border-radius:10px;margin-bottom:6px;font-size:13px;font-weight:600">🛡️ Panel moderación</button>
+      <button class="side-link secondary" id="registerNickBtn" style="width:100%;text-align:center;cursor:pointer">🛡️ Registrar mi nick</button>
+      <button class="side-link secondary" id="toggleGlobalPvBtn" style="width:100%;text-align:center;cursor:pointer">🔔 PVs: Habilitados</button>
+      <button class="side-link secondary" id="rulesBtn" style="width:100%;text-align:center;cursor:pointer">📜 Reglas del chat</button>
+      <button class="side-link" id="apkBtn" type="button">📱 Descargar App (app-debug.apk)</button>
+      <button class="side-link secondary" id="exitBtn" style="width:100%;text-align:center;cursor:pointer">🚪 Salir</button>
+    </div>
+  </aside>
+  <div id="sidebarBackdrop"></div>
+
+  <main id="main">
+    <header class="chat-head">
+      <div class="chat-head-left">
+        <button class="icon-btn" id="menuBtn" title="Menú">☰</button>
+        <span class="conn-pill" id="connStatus">Conectado</span>
+        <button class="reconnect-btn" id="reconnectBtn" type="button" title="Reconectar al chat">🔄 Reconectar</button>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" id="onlineBtn" title="Conectados" style="width:auto;padding:0 10px;gap:5px;font-size:13px;font-weight:600">👥 <span id="onlineCount">0</span></button>
+        <button class="icon-btn" id="gameBtn" style="display:none" title="Juegos">🎮</button>
+        <button class="btn" id="closeDmBtn" style="display:none;padding:6px 10px;font-size:12px;border-color:var(--red);color:var(--red)" title="Salir del privado">🚪 Salir PV</button>
+      </div>
+    </header>
+    <div id="msgs"></div>
+    <div class="typing" id="typing"></div>
+    <div id="composer">
+      <div class="mention-menu" id="mentionCmdMenu">
+        <div class="mm-head"><span>🏷️ Etiquetar usuario (@)</span><button id="mentionMenuClose" type="button" style="color:var(--muted)">✕</button></div>
+        <div id="mentionListOpts"></div>
+      </div>
+      <div class="slash-menu" id="slashCmdMenu">
+        <div class="sm-head"><span>🛡️ Comandos de moderación (/)</span><button id="slashMenuClose" type="button" style="color:var(--muted)">✕</button></div>
+        <button type="button" class="slash-opt" data-cmd-template="/ban {nick} ">
+          <span class="cmd-title">⏱️ /ban nick [motivo]</span>
+          <span class="cmd-desc">Bloquea por 1 hora (por defecto) o con duración (ej: 30m, 2h)</span>
+        </button>
+        <button type="button" class="slash-opt" data-cmd-template="/ban {nick} 30m ">
+          <span class="cmd-title">🔨 /ban nick 30m [motivo]</span>
+          <span class="cmd-desc">Bloqueo temporal indicando minutos, horas o días</span>
+        </button>
+        <button type="button" class="slash-opt" data-cmd-template="/ban {nick} permanente ">
+          <span class="cmd-title">⛔ /ban nick permanente [motivo]</span>
+          <span class="cmd-desc">Bloqueo permanente por nick y dispositivo</span>
+        </button>
+        <button type="button" class="slash-opt" data-cmd-template="/unban {nick}">
+          <span class="cmd-title">✅ /unban nick</span>
+          <span class="cmd-desc">Quita el bloqueo y libera el dispositivo</span>
+        </button>
+      </div>
+      <div class="composer-tools">
+        <button class="tool-btn" id="emojiBtn" title="Emojis">😀</button>
+        <button class="tool-btn" id="mentionQuickBtn" title="Etiquetar usuario (@)">@</button>
+        <button class="tool-btn" id="picBtn" style="display:none" title="Foto">📷</button>
+        <button class="tool-btn" id="replyBtn" style="display:none" title="Cancelar respuesta">✕</button>
+      </div>
+      <div class="composer-row">
+        <textarea class="composer-input" id="inp" placeholder="Escribí un mensaje o @ para nombrar…" rows="1"></textarea>
+        <button class="send-btn" id="send" title="Enviar">➤</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Ventana emergente para juegos 1v1 -->
+<div class="modal" id="gameModal">
+  <div class="modal-box">
+    <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span id="gameModalTitle">🎮 Juego 1v1</span>
+      <div style="display:flex;gap:6px">
+        <button class="icon-btn" id="gameMinBtn" title="Minimizar ventana de juego">—</button>
+        <button class="icon-btn" id="gameCloseBtn" title="Terminar juego" style="color:var(--red)">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="gameModalBody"></div>
+  </div>
+</div>
+
+<!-- Ventana emergente para baneo rápido por tiempo -->
+<div class="modal" id="quickBanModal" style="z-index:210">
+  <div class="modal-box" style="max-width:400px">
+    <div class="modal-head">🔨 Bloquear usuario</div>
+    <div class="modal-body">
+      <p class="reg-note">Usuario a bloquear: <b><span id="qbTargetName"></span></b></p>
+      <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">Duración del bloqueo</label>
+      <select id="qbDurationSel" class="reg-field">
+        <option value="60" selected>1 hora (por defecto)</option>
+        <option value="10">10 minutos</option>
+        <option value="30">30 minutos</option>
+        <option value="120">2 horas</option>
+        <option value="360">6 horas</option>
+        <option value="1440">24 horas</option>
+        <option value="2880">48 horas</option>
+        <option value="perm">Permanente (nick y dispositivo)</option>
+      </select>
+      <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">Motivo (opcional)</label>
+      <input id="qbReasonInp" class="reg-field" type="text" placeholder="Ej: spam, falta de respeto…" maxlength="120">
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="qbCancelBtn" type="button">Cancelar</button>
+      <button class="btn primary" id="qbConfirmBtn" type="button" style="background:var(--red)">Bloquear y expulsar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="rules">
+  <div class="modal-box">
+    <div class="modal-head">📜 Reglas del chat</div>
+    <div class="modal-body">
+      <ol>
+        <li><b>Solo mayores de 18 años.</b> Prohibido contenido o referencia a menores. Expulsión permanente.</li>
+        <li><b>Respeto ante todo.</b> Sin insultos, acoso, amenazas ni discriminación.</li>
+        <li><b>Sin contenido ilegal.</b> Drogas, armas, violencia, doxxing: prohibido.</li>
+        <li><b>Sin spam ni publicidad.</b> Nada de flood, cadenas, links maliciosos ni estafas.</li>
+        <li><b>Privacidad.</b> No compartas datos de terceros sin consentimiento.</li>
+        <li><b>Fotos solo en privados y con consentimiento.</b></li>
+        <li><b>Un nombre por persona.</b> No suplantes identidad.</li>
+        <li><b>Respetá a los moderadores.</b> Reportá abusos con 🚩.</li>
+        <li><b>Lesbianas es un espacio seguro</b> para mujeres. Nombres masculinos no admitidos (excepto admin).</li>
+        <li><b>El chat no se responsabiliza</b> por encuentros. Citas en lugares públicos.</li>
+      </ol>
+    </div>
+    <label class="agree-row"><input type="checkbox" id="agreeChk"> <span>He leído y acepto las reglas. Entiendo que su incumplimiento puede resultar en expulsión.</span></label>
+    <div class="modal-foot">
+      <button class="btn" id="rulesClose">Cerrar</button>
+      <button class="btn primary" id="rulesOk" disabled>Aceptar y entrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="imgPreviewModal">
+  <div class="modal-box" style="max-width:720px">
+    <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center">
+      <span>📷 Foto</span>
+      <button class="icon-btn" id="imgPreviewClose">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center">
+      <img id="imgPreviewEl" src="" alt="Vista previa" style="max-width:100%;max-height:70dvh;border-radius:12px;object-fit:contain">
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="onlineModal">
+  <div class="modal-box">
+    <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center">
+      <span>👥 Conectados (<span id="onlineModalCount">0</span>)</span>
+      <button class="icon-btn" onclick="document.getElementById('onlineModal').classList.remove('show')">✕</button>
+    </div>
+    <div class="modal-body" id="onlineListBody"></div>
+  </div>
+</div>
+
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-box">
+    <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center">
+      <span>🛡️ Panel de administración</span>
+      <button class="icon-btn" id="adminClose">✕</button>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-tab="online">Conectados</button>
+      <button class="admin-tab" data-tab="bans">Baneados</button>
+      <button class="admin-tab" data-tab="ops" id="tabOps">Operadores</button>
+      <button class="admin-tab" data-tab="reports">Reportes</button>
+      <button class="admin-tab" data-tab="hostess" id="tabHostess">🤖 Hostess</button>
+      <button class="admin-tab" data-tab="broadcast" id="tabBc">Anuncio</button>
+    </div>
+    <div class="admin-content" id="adminContent"></div>
+  </div>
+</div>
+
+<div id="kick">
+  <div class="icon">🚫</div>
+  <h2>Fuiste expulsado del chat</h2>
+  <p id="kickp">El moderador detectó contenido prohibido o fuiste bloqueado. Esta sala es solo para mayores de 18 años.</p>
+</div>
+
+<div id="toasts"></div>
+<input type="file" id="fileInp" accept="image/*" style="display:none">
+
+<script type="module">
+// ═══ CONFIGURACIÓN ═══
+const SUPABASE_URL = "https://oydwnedhwfgqqzcvpusf.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_tOMuagTR6kUDK0lEYn2J5Q_K9yTR3B0";
+const PHOTO_BUCKET = "fotos";
+const ADMIN = "PininO";
+const ADMIN_PIN_HASH = "961944340e71259eefe35d36bea04ca6fe8d9f720961587cdbcfaf5e3f7415af";
+const LESBIAN_ROOM = "lesbianas";
+const APK_DEBUG_FILE = "app-debug.apk";
+const NICK_INACTIVE_DAYS = 25;
+const SESSION_STORAGE_KEY = "chat_session_v1";
+const DEVICE_ID_KEY = "chat_device_id_v1";
+const DEVICE_BAN_KEY = "chat_device_ban_v1";
+// ═════════════════════
+
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const MALE_NAMES = new Set("juan jose josé carlos luis pedro pablo diego martin matias matías nicolas nicolás alejandro rodrigo gaston sebastian sebastián lucas franco agustin tomas facundo santiago joaquin lautaro thiago bautista valentino benjamin ignacio federico emiliano ramiro gonzalo leandro marcos andres cristian gabriel daniel fernando ricardo eduardo julio raul alberto enrique oscar hugo ruben alfredo horacio jorge sergio mario cesar gerardo hernan damian maximiliano walter jonathan jonatan brian kevin alan ivan axel enzo leo leonel nahuel manuel ramon victor alvaro adrian alejo benito bernardo bruno claudio clemente domingo elias eliseo eloy emilio ernesto esteban ezequiel fabian fausto felipe fidel florencio francisco gilberto gregorio guido gustavo humberto isidro jacobo jaime jesus joaquin justo leonardo leopoldo lorenzo lucas lucio marcelo marcial mariano marino mateo mauricio modesto natalio nazareno nestor norberto octavio orlando pascual patricio paulo rafael reinaldo rene reynaldo roberto rogelio rolando roque salvador samuel sandro santos saul silvestre simon teodoro timoteo ulises urbano valentin vicente virgilio wilfredo".split(" "));
+
+const ROOMS = [
+  {sec:"Salas", id:"general", name:"General", icon:"💬", desc:"Charla general en vivo (sin historial)", color:"#6c5ce7"},
+  {sec:"Salas", id:"amigos", name:"Amigos", icon:"👥", desc:"Hacé nuevos amigos", color:"#3498db"},
+  {sec:"Salas", id:"encuentros", name:"Encuentros", icon:"💘", desc:"Conocé gente para salir", color:"#e84393"},
+  {sec:"Salas", id:"hot", name:"Hot 🔥", icon:"🔥", desc:"Solo +18. Contenido picante", color:"#e74c3c"},
+  {sec:"Salas", id:"musica", name:"Música", icon:"🎵", desc:"Compartí temas de YouTube", color:"#f39c12"},
+  {sec:"Salas", id:"cine", name:"Cine y series", icon:"🎬", desc:"Recomendaciones sin spoilers", color:"#9b59b6"},
+  {sec:"Salas", id:"gaming", name:"Gaming", icon:"🎮", desc:"Coordiná partidas", color:"#1abc9c"},
+  {sec:"Comunidades", id:"lesbianas", name:"Lesbianas", icon:"🏳️‍🌈", desc:"Espacio seguro para mujeres", color:"#e84393"},
+  {sec:"Comunidades", id:"gay", name:"Gay", icon:"🏳️‍🌈", desc:"Espacio para hombres", color:"#3498db"},
+  {sec:"Comunidades", id:"may30", name:"Mayores de 30", icon:"3️⃣", desc:"Charla madura", color:"#16a085"},
+  {sec:"Comunidades", id:"may40", name:"Mayores de 40", icon:"4️⃣", desc:"Experiencia y charla", color:"#27ae60"},
+  {sec:"Comunidades", id:"may50", name:"Mayores de 50", icon:"5️⃣", desc:"Con experiencia", color:"#2ecc71"},
+  {sec:"Provincias", id:"p-baires", name:"Buenos Aires", icon:"📍", desc:"Gente de BA", color:"#3498db"},
+  {sec:"Provincias", id:"p-caba", name:"CABA", icon:"📍", desc:"Capital Federal", color:"#2980b9"},
+  {sec:"Provincias", id:"p-catamarca", name:"Catamarca", icon:"📍", desc:"Gente de Catamarca", color:"#e67e22"},
+  {sec:"Provincias", id:"p-chaco", name:"Chaco", icon:"📍", desc:"Gente del Chaco", color:"#d35400"},
+  {sec:"Provincias", id:"p-chubut", name:"Chubut", icon:"📍", desc:"Gente de Chubut", color:"#16a085"},
+  {sec:"Provincias", id:"p-cordoba", name:"Córdoba", icon:"📍", desc:"Gente de Córdoba", color:"#e74c3c"},
+  {sec:"Provincias", id:"p-corrientes", name:"Corrientes", icon:"📍", desc:"Gente de Corrientes", color:"#f39c12"},
+  {sec:"Provincias", id:"p-entrerios", name:"Entre Ríos", icon:"📍", desc:"Gente de ER", color:"#27ae60"},
+  {sec:"Provincias", id:"p-formosa", name:"Formosa", icon:"📍", desc:"Gente de Formosa", color:"#c0392b"},
+  {sec:"Provincias", id:"p-jujuy", name:"Jujuy", icon:"📍", desc:"Gente de Jujuy", color:"#e84393"},
+  {sec:"Provincias", id:"p-lapampa", name:"La Pampa", icon:"📍", desc:"Gente de LP", color:"#8e44ad"},
+  {sec:"Provincias", id:"p-larioja", name:"La Rioja", icon:"📍", desc:"Gente de LR", color:"#d63031"},
+  {sec:"Provincias", id:"p-mendoza", name:"Mendoza", icon:"📍", desc:"Gente de Mendoza", color:"#e17055"},
+  {sec:"Provincias", id:"p-misiones", name:"Misiones", icon:"📍", desc:"Gente de Misiones", color:"#00b894"},
+  {sec:"Provincias", id:"p-neuquen", name:"Neuquén", icon:"📍", desc:"Gente de Neuquén", color:"#0984e3"},
+  {sec:"Provincias", id:"p-rionegro", name:"Río Negro", icon:"📍", desc:"Gente de RN", color:"#6c5ce7"},
+  {sec:"Provincias", id:"p-salta", name:"Salta", icon:"📍", desc:"Gente de Salta", color:"#fdcb6e"},
+  {sec:"Provincias", id:"p-sanjuan", name:"San Juan", icon:"📍", desc:"Gente de SJ", color:"#a29bfe"},
+  {sec:"Provincias", id:"p-sanluis", name:"San Luis", icon:"📍", desc:"Gente de SL", color:"#55efc4"},
+  {sec:"Provincias", id:"p-santacruz", name:"Santa Cruz", icon:"📍", desc:"Gente de SC", color:"#74b9ff"},
+  {sec:"Provincias", id:"p-santafe", name:"Santa Fe", icon:"📍", desc:"Gente de SF", color:"#ff7675"},
+  {sec:"Provincias", id:"p-sgoestero", name:"Sgo. del Estero", icon:"📍", desc:"Gente de SDE", color:"#ffeaa7"},
+  {sec:"Provincias", id:"p-tdf", name:"Tierra del Fuego", icon:"📍", desc:"Gente de TDF", color:"#81ecec"},
+  {sec:"Provincias", id:"p-tucuman", name:"Tucumán", icon:"📍", desc:"Gente de Tucumán", color:"#fab1a0"},
+  {sec:"Especiales", id:"anuncios", name:"Anuncios", icon:"📢", desc:"Solo moderación escribe", color:"#e74c3c", readOnly:true}
+];
+
+const BAN_DURATIONS = [
+  { value: "60", label: "1 hora" },
+  { value: "10", label: "10 minutos" },
+  { value: "30", label: "30 minutos" },
+  { value: "1440", label: "24 horas" },
+  { value: "2880", label: "48 horas" },
+  { value: "perm", label: "Permanente" }
+];
+
+const BOT_NAME = "Hostess";
+let user = "";
+let isAdmin = false;
+let isOp = false;
+let isRegisteredNick = false;
+let sessionStart = 0;
+let hostessSaidHello = false;
+let learnedWords = new Map();
+let userOffenses = new Map();
+let active = "general";
+let replyTo = null;
+let chatStarted = false;
+let G = null;
+
+function getOrCreateDeviceId(){
+  let id = localStorage.getItem(DEVICE_ID_KEY);
+  if (!id || id.length < 8) {
+    const raw = [
+      navigator.userAgent || "",
+      navigator.language || "",
+      screen.width + "x" + screen.height,
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+      Math.random().toString(36).slice(2, 10)
+    ].join("|");
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      h ^= raw.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    id = "dev_" + (h >>> 0).toString(16) + "_" + Date.now().toString(36);
+    localStorage.setItem(DEVICE_ID_KEY, id);
+  }
+  return id;
+}
+const DEVICE_ID = getOrCreateDeviceId();
+
+function setLocalDeviceBan(banObj){
+  if (!banObj) {
+    localStorage.removeItem(DEVICE_BAN_KEY);
+    return;
+  }
+  localStorage.setItem(DEVICE_BAN_KEY, JSON.stringify({
+    nombre: banObj.nombre || "",
+    hasta: banObj.hasta || null,
+    motivo: banObj.motivo || "",
+    device_id: DEVICE_ID
+  }));
+}
+
+function getLocalDeviceBan(){
+  try {
+    const raw = localStorage.getItem(DEVICE_BAN_KEY);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (obj.hasta && new Date(obj.hasta).getTime() <= Date.now()) {
+      localStorage.removeItem(DEVICE_BAN_KEY);
+      return null;
+    }
+    return obj;
+  } catch(e){ return null; }
+}
+
+const favorites = new Set(JSON.parse(localStorage.getItem("chat_favorites") || "[]").map(x => String(x).toLowerCase()));
+const pvBlockedUsers = new Set(JSON.parse(localStorage.getItem("chat_pv_blocked") || "[]").map(x => String(x).toLowerCase()));
+let noReceivePV = localStorage.getItem("chat_no_pv") === "1";
+
+function saveFavorites(){ localStorage.setItem("chat_favorites", JSON.stringify([...favorites])); }
+function savePvBlocked(){ localStorage.setItem("chat_pv_blocked", JSON.stringify([...pvBlockedUsers])); }
+function refreshGlobalPvBtn(){
+  const btn = $("toggleGlobalPvBtn");
+  if (!btn) return;
+  btn.textContent = noReceivePV ? "🔕 PVs: Bloqueados" : "🔔 PVs: Habilitados";
+}
+
+function saveActiveSession(){
+  if (!user) return;
+  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+    user,
+    isAdmin,
+    isOp,
+    isRegisteredNick,
+    active,
+    savedAt: Date.now()
+  }));
+}
+
+function clearAllSessionData(){
+  seen.clear();
+  hostessSaidHello = false;
+  $("msgs").innerHTML = "";
+  sessionStorage.clear();
+  localStorage.removeItem(SESSION_STORAGE_KEY);
+  localStorage.removeItem("chat_user");
+  localStorage.removeItem("chat_dms");
+  localStorage.removeItem("chat_rules_ok");
+  localStorage.removeItem("chat_last_name");
+  localStorage.removeItem("chat_blocked");
+  localStorage.removeItem("chat_dm_status");
+}
+
+const blockedUsers = new Set(JSON.parse(localStorage.getItem("chat_blocked") || "[]"));
+const dmStatus = new Map(Object.entries(JSON.parse(localStorage.getItem("chat_dm_status") || "{}")));
+function saveBlocked(){ localStorage.setItem("chat_blocked", JSON.stringify([...blockedUsers])); }
+function saveDmStatus(){ localStorage.setItem("chat_dm_status", JSON.stringify(Object.fromEntries(dmStatus))); }
+function getDmState(otherName){ return dmStatus.get(String(otherName||"").toLowerCase()) || "none"; }
+function setDmState(otherName, state){
+  if (!otherName) return;
+  dmStatus.set(String(otherName).toLowerCase(), state);
+  saveDmStatus();
+}
+const seen = new Set();
+const subscribed = new Set();
+const typingTimers = new Map();
+const $ = id => document.getElementById(id);
+
+const sameUser = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const initials = n => n.trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const hcolor = n => { let h=0; for (const c of n) h=(h*31+c.charCodeAt(0))%360; return `hsl(${h},55%,55%)`; };
+const now = () => { const d=new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
+const isDM = id => id.startsWith("dm:");
+const dmId = o => "dm:" + [user, o].map(s=>s.trim().toLowerCase()).sort().join("|");
+const dmOther = id => id.slice(3).split("|").find(n => n !== user.trim().toLowerCase()) || "?";
+const roomInfo = id => ROOMS.find(r=>r.id===id);
+const roomLabel = id => isDM(id) ? "🔒 " + dmOther(id) : (roomInfo(id)?.name || id);
+const isMod = () => isAdmin || isOp;
+
+function syncApkUrl(){
+  const debugUrl = new URL(APK_DEBUG_FILE, location.href).href;
+  if ($("dlDebugLink")) $("dlDebugLink").href = debugUrl;
+}
+syncApkUrl();
+
+$("apkBtn").onclick = () => {
+  syncApkUrl();
+  $("apkDownloadModal").classList.add("show");
+};
+$("apkModalClose").onclick = () => $("apkDownloadModal").classList.remove("show");
+$("apkModalCloseFoot").onclick = () => $("apkDownloadModal").classList.remove("show");
+
+function setConnectionBadge(state, text){
+  const pill = $("connStatus");
+  const btn = $("reconnectBtn");
+  if (!pill || !btn) return;
+  if (state === "connected") {
+    pill.textContent = text || "Conectado";
+    pill.style.color = "var(--green)";
+    btn.classList.remove("show");
+    btn.disabled = false;
+  } else if (state === "reconnecting") {
+    pill.textContent = text || "Reconectando…";
+    pill.style.color = "var(--yellow)";
+    btn.classList.add("show");
+    btn.disabled = true;
+  } else {
+    pill.textContent = text || "Desconectado";
+    pill.style.color = "var(--red)";
+    btn.classList.add("show");
+    btn.disabled = false;
+  }
+}
+
+function vibrateDevice(pattern=[140, 70, 140]){
+  try {
+    if ("vibrate" in navigator && typeof navigator.vibrate === "function") {
+      navigator.vibrate(pattern);
+    }
+  } catch(e){}
+}
+
+function requestNotificationPermissionOnce(){
+  try {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+  } catch(e){}
+}
+
+function notifySystem(title, body){
+  vibrateDevice([150, 70, 150]);
+  try {
+    if ("Notification" in window && Notification.permission === "granted") {
+      if (document.hidden || !document.hasFocus()) {
+        new Notification(title, { body, icon: "icon-192.png", vibrate: [150, 70, 150] });
+      }
+    }
+  } catch(e){}
+}
+
+const safeImg = u => {
+  if (typeof u !== "string") return "";
+  const trimmed = u.trim();
+  if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(trimmed)) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      if (parsed.origin === SUPABASE_URL && parsed.pathname.includes(`/storage/v1/object/public/${PHOTO_BUCKET}/`)) return parsed.href;
+      if (/\.(jpg|jpeg|png|webp|gif)$/i.test(parsed.pathname)) return parsed.href;
+      if (parsed.pathname.includes("/storage/v1/object/")) return parsed.href;
+    }
+  } catch(e){}
+  return "";
+};
+
+function openImagePreview(src){
+  const clean = safeImg(src);
+  if (!clean) return;
+  $("imgPreviewEl").src = clean;
+  $("imgPreviewModal").classList.add("show");
+}
+$("imgPreviewClose").onclick = () => {
+  $("imgPreviewModal").classList.remove("show");
+  $("imgPreviewEl").src = "";
+};
+
+async function sha256Hex(str){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+const savedTheme = localStorage.getItem("chat_theme") || "dark";
+document.documentElement.dataset.theme = savedTheme;
+function refreshThemeBtn(){ $("themeBtn").textContent = document.documentElement.dataset.theme === "dark" ? "🌙" : "☀️"; }
+refreshThemeBtn();
+refreshGlobalPvBtn();
+$("themeBtn").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("chat_theme", next);
+  refreshThemeBtn();
+};
+
+function toast(msg, type="info"){
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.textContent = msg;
+  $("toasts").appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+const rulesAccepted = () => sessionStorage.getItem("chat_rules_ok") === "1" || localStorage.getItem("chat_rules_ok") === "1";
+function openRules(){
+  $("lockScreen").style.display = "none";
+  $("rules").classList.add("show");
+  $("agreeChk").checked = rulesAccepted();
+  $("rulesOk").disabled = !$("agreeChk").checked;
+}
+window.openRules = openRules;
+$("rulesBtn").onclick = openRules;
+$("rulesClose").onclick = () => {
+  $("rules").classList.remove("show");
+  if (!rulesAccepted() && user) $("lockScreen").style.display = "flex";
+};
+$("agreeChk").onchange = () => { $("rulesOk").disabled = !$("agreeChk").checked; };
+$("rulesOk").onclick = () => {
+  sessionStorage.setItem("chat_rules_ok", "1");
+  localStorage.setItem("chat_rules_ok", "1");
+  saveActiveSession();
+  $("rules").classList.remove("show");
+  $("lockScreen").style.display = "none";
+  requestNotificationPermissionOnce();
+  if (!chatStarted) startChat();
+};
+
+const isMaleName = n => {
+  const norm = n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+  return MALE_NAMES.has(norm.split(/\s+/)[0]);
+};
+function canEnterRoom(id){
+  if (id === LESBIAN_ROOM && !isMod() && isMaleName(user)) return false;
+  return true;
+}
+
+let checkedNickForLogin = "";
+let isProtectedNickOnLogin = false;
+
+async function syncLoginNickRequirement(){
+  const v = $("loginName").value.trim();
+  const isAdminName = v.toLowerCase() === ADMIN.toLowerCase();
+  $("loginPin").style.display = isAdminName ? "block" : "none";
+  if (isAdminName) {
+    $("loginNickPass").style.display = "none";
+    $("forgotPassBtn").style.display = "none";
+    isProtectedNickOnLogin = false;
+    return;
+  }
+  const clean = v.toLowerCase();
+  if (clean.length < 3 || !/^[a-z0-9áéíóúñü _-]+$/.test(clean)) {
+    $("loginNickPass").style.display = "none";
+    $("forgotPassBtn").style.display = "none";
+    isProtectedNickOnLogin = false;
+    checkedNickForLogin = "";
+    return;
+  }
+  if (clean === checkedNickForLogin) return;
+  checkedNickForLogin = clean;
+  try {
+    const { data, error } = await sb.rpc("check_nick_status", {
+      p_nombre: clean,
+      p_max_inactive_days: NICK_INACTIVE_DAYS
+    });
+    if (!error && data?.ok && data.registered) {
+      isProtectedNickOnLogin = true;
+      $("loginNickPass").style.display = "block";
+      $("forgotPassBtn").style.display = "inline-block";
+    } else {
+      isProtectedNickOnLogin = false;
+      $("loginNickPass").style.display = "none";
+      $("forgotPassBtn").style.display = "none";
+    }
+  } catch(e){}
+}
+
+$("loginName").addEventListener("input", () => { syncLoginNickRequirement(); });
+$("loginName").addEventListener("blur", () => { syncLoginNickRequirement(); });
+$("loginName").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+$("loginPin").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+$("loginNickPass").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+
+$("forgotPassBtn").onclick = () => {
+  const rawName = $("loginName").value.trim().slice(0,20);
+  if (!rawName) {
+    $("loginErr").textContent = "Escribí tu nick primero.";
+    return;
+  }
+  $("resetNickName").textContent = rawName;
+  $("resetKeyInp").value = "";
+  $("resetNewPassInp").value = "";
+  $("resetNickErr").textContent = "";
+  $("resetNickModal").classList.add("show");
+};
+$("resetNickCancel").onclick = () => $("resetNickModal").classList.remove("show");
+$("resetNickConfirm").onclick = async () => {
+  const rawName = $("resetNickName").textContent.trim().toLowerCase();
+  const keyVal = $("resetKeyInp").value.trim();
+  const newPass = $("resetNewPassInp").value;
+  $("resetNickErr").textContent = "";
+  if (keyVal.length < 4) {
+    $("resetNickErr").textContent = "Ingresá tu palabra clave (mín. 4 caracteres).";
+    return;
+  }
+  if (newPass.length < 6) {
+    $("resetNickErr").textContent = "La nueva contraseña debe tener al menos 6 caracteres.";
+    return;
+  }
+  $("resetNickConfirm").disabled = true;
+  try {
+    const keyHash = await sha256Hex(keyVal.toLowerCase());
+    const passHash = await sha256Hex(newPass);
+    const { data, error } = await sb.rpc("reset_nick_password", {
+      p_nombre: rawName,
+      p_keyword_hash: keyHash,
+      p_new_pass_hash: passHash,
+      p_max_inactive_days: NICK_INACTIVE_DAYS
+    });
+    if (error || !data?.ok) {
+      const errMap = {
+        invalid_keyword: "Palabra clave incorrecta.",
+        not_registered: "Ese nick no figura registrado.",
+        expired: "El registro venció tras 25 días de inactividad."
+      };
+      $("resetNickErr").textContent = errMap[data?.error] || "No se pudo resetear la contraseña.";
+      return;
+    }
+    $("resetNickModal").classList.remove("show");
+    $("loginNickPass").value = newPass;
+    $("loginErr").textContent = "";
+    toast("✅ Contraseña actualizada. Tocá Entrar.", "ok");
+  } catch(e){
+    $("resetNickErr").textContent = "Error de conexión al resetear.";
+  } finally {
+    $("resetNickConfirm").disabled = false;
+  }
+};
+
+function formatRemainingTime(hastaIso){
+  if (!hastaIso) return "Permanente";
+  const diffMs = new Date(hastaIso).getTime() - Date.now();
+  if (diffMs <= 0) return "Expirado";
+  const totalMins = Math.ceil(diffMs / 60000);
+  if (totalMins < 60) {
+    return `Restan ${totalMins} min`;
+  }
+  const hours = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  return mins > 0 ? `Restan ${hours} h ${mins} min` : `Restan ${hours} h`;
+}
+
+function formatBanDurationLabel(hastaIso, motivo){
+  if (!hastaIso) return "Permanente";
+  const mMatch = String(motivo || "").match(/\(([^)]+)\)/);
+  if (mMatch?.[1]) return mMatch[1];
+  const diffMs = new Date(hastaIso).getTime() - Date.now();
+  const mins = Math.max(1, Math.round(diffMs / 60000));
+  if (mins >= 60) return `${Math.round(mins / 60)} horas`;
+  return `${mins} minutos`;
+}
+
+function formatMinutesHuman(mins){
+  if (!mins || mins <= 0) return "Permanente";
+  if (mins % 1440 === 0) {
+    const d = mins / 1440;
+    return d === 1 ? "1 día" : `${d} días`;
+  }
+  if (mins % 60 === 0) {
+    const h = mins / 60;
+    return h === 1 ? "1 hora" : `${h} horas`;
+  }
+  return mins === 1 ? "1 minuto" : `${mins} minutos`;
+}
+
+function getOnlineDeviceIdForUser(targetName){
+  if (!chatCh) return "";
+  const st = chatCh.presenceState() || {};
+  for (const k in st) {
+    for (const p of (st[k] || [])) {
+      if (p?.user && sameUser(p.user, targetName) && p.device_id) {
+        return String(p.device_id);
+      }
+    }
+  }
+  return "";
+}
+
+async function saveBanRowCompatible(row){
+  const fullPayload = {
+    nombre: row.nombre,
+    hasta: row.hasta,
+    motivo: row.motivo,
+    device_id: row.device_id || null,
+    banned_by: row.banned_by || null,
+    banned_role: row.banned_role || null
+  };
+  let { error } = await sb.from("bans").upsert(fullPayload, { onConflict: "nombre" });
+  if (error) {
+    const basePayload = {
+      nombre: row.nombre,
+      hasta: row.hasta,
+      motivo: row.motivo
+    };
+    const retry = await sb.from("bans").upsert(basePayload, { onConflict: "nombre" });
+    error = retry.error;
+  }
+  return { error };
+}
+
+async function executeModBan({ targetName, minutes=60, permanent=false, reason="", source="manual" }){
+  if (!isMod()) {
+    toast("⛔ Solo administrador u operadores pueden bloquear.", "err");
+    return false;
+  }
+  const cleanTarget = String(targetName || "").replace(/^@/, "").trim().slice(0, 20);
+  if (!cleanTarget || cleanTarget.length < 2) {
+    toast("Indicá un nick válido para bloquear.", "err");
+    return false;
+  }
+  if (sameUser(cleanTarget, user)) {
+    toast("No podés bloquearte a vos mismo.", "err");
+    return false;
+  }
+  if (cleanTarget.toLowerCase() === ADMIN.toLowerCase()) {
+    toast("⛔ No se puede bloquear al administrador.", "err");
+    return false;
+  }
+
+  const durLabel = permanent ? "Permanente" : formatMinutesHuman(minutes);
+  const hasta = permanent ? null : new Date(Date.now() + minutes * 60 * 1000).toISOString();
+  const cleanReason = String(reason || "").trim().slice(0, 120);
+  const targetDeviceId = getOnlineDeviceIdForUser(cleanTarget);
+  const motivoDb = cleanReason ? `${cleanReason} (${durLabel})` : `Bloqueo ${source} (${durLabel})`;
+
+  const { error } = await saveBanRowCompatible({
+    nombre: cleanTarget.toLowerCase(),
+    hasta,
+    motivo: motivoDb,
+    device_id: targetDeviceId || null,
+    banned_by: user,
+    banned_role: isAdmin ? "admin" : "op"
+  });
+
+  if (error) {
+    toast("❌ Error al guardar el ban en Supabase: " + (error.message || "revisá permisos"), "err");
+    return false;
+  }
+
+  if (targetDeviceId) {
+    await saveBanRowCompatible({
+      nombre: "dev:" + targetDeviceId,
+      hasta,
+      motivo: `Dispositivo de ${cleanTarget} (${durLabel})`,
+      device_id: targetDeviceId,
+      banned_by: user,
+      banned_role: isAdmin ? "admin" : "op"
+    });
+  }
+
+  const kickText = permanent
+    ? `Fuiste bloqueado permanentemente por moderación.${cleanReason ? " Motivo: " + cleanReason : ""}`
+    : `Fuiste bloqueado por ${durLabel}.${cleanReason ? " Motivo: " + cleanReason : ""}`;
+  const kickPayload = {
+    target: cleanTarget,
+    reason: kickText,
+    hasta,
+    motivo: motivoDb
+  };
+  chatCh?.send({ type:"broadcast", event:"kick", payload: kickPayload });
+  sendToUserInbox(cleanTarget, kickPayload, "kick");
+
+  toast(`🔨 ${cleanTarget} bloqueado (${durLabel})`, "ok");
+  if ($("adminPanel").classList.contains("show")) renderAdmin("bans");
+  return true;
+}
+
+async function executeModUnban(targetName){
+  if (!isMod()) {
+    toast("⛔ Solo administrador u operadores pueden desbloquear.", "err");
+    return false;
+  }
+  const cleanTarget = String(targetName || "").replace(/^@/, "").trim().toLowerCase();
+  if (!cleanTarget) {
+    toast("Indicá el nick a desbloquear.", "err");
+    return false;
+  }
+  try {
+    const { data: existing } = await sb.from("bans").select("*").eq("nombre", cleanTarget).maybeSingle();
+    const { error } = await sb.from("bans").delete().eq("nombre", cleanTarget);
+    if (error) {
+      toast("❌ No se pudo desbloquear: " + (error.message || "error"), "err");
+      return false;
+    }
+    if (existing?.device_id) {
+      await sb.from("bans").delete().eq("nombre", "dev:" + existing.device_id).catch(() => {});
+    }
+    toast(`✅ Usuario "${cleanTarget}" desbloqueado`, "ok");
+    if ($("adminPanel").classList.contains("show")) renderAdmin("bans");
+    return true;
+  } catch(e){
+    toast("No se pudo desbloquear.", "err");
+    return false;
+  }
+}
+
+function parseBanCommandArgs(rawArgs){
+  const parts = String(rawArgs || "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return null;
+  const target = parts[0].replace(/^@/, "");
+  if (parts.length === 1) {
+    return { target, minutes: 60, permanent: false, reason: "" };
+  }
+  const second = parts[1].toLowerCase();
+  if (second === "perm" || second === "permanente" || second === "permanent" || second === "siempre") {
+    return { target, minutes: 0, permanent: true, reason: parts.slice(2).join(" ") };
+  }
+  const timeMatch = second.match(/^(\d+)(m|min|mins|h|hs|hr|hrs|d|dias|días)?$/i);
+  if (timeMatch) {
+    const num = Math.max(1, parseInt(timeMatch[1], 10));
+    const unit = (timeMatch[2] || "m").toLowerCase();
+    let minutes = num;
+    if (unit.startsWith("h")) minutes = num * 60;
+    else if (unit.startsWith("d")) minutes = num * 1440;
+    return { target, minutes, permanent: false, reason: parts.slice(2).join(" ") };
+  }
+  return { target, minutes: 60, permanent: false, reason: parts.slice(1).join(" ") };
+}
+
+async function handleModTextCommand(text){
+  const banMatch = text.match(/^[\/!]ban(?:\s+(.*))?$/i);
+  if (banMatch) {
+    if (!isMod()) {
+      toast("⛔ El comando /ban es solo para administrador y operadores.", "err");
+      return true;
+    }
+    const parsed = parseBanCommandArgs(banMatch[1] || "");
+    if (!parsed || !parsed.target) {
+      toast("Uso: /ban usuario [tiempo|permanente] [razón] (ej: /ban juan 30m spam)", "info");
+      return true;
+    }
+    await executeModBan({
+      targetName: parsed.target,
+      minutes: parsed.minutes,
+      permanent: parsed.permanent,
+      reason: parsed.reason,
+      source: "comando /ban"
+    });
+    return true;
+  }
+
+  const unbanMatch = text.match(/^[\/!]unban(?:\s+(.*))?$/i);
+  if (unbanMatch) {
+    if (!isMod()) {
+      toast("⛔ El comando /unban es solo para administrador y operadores.", "err");
+      return true;
+    }
+    const target = String(unbanMatch[1] || "").trim().split(/\s+/)[0] || "";
+    if (!target) {
+      toast("Uso: /unban usuario", "info");
+      return true;
+    }
+    await executeModUnban(target);
+    return true;
+  }
+
+  return false;
+}
+
+function hideSlashMenu(){
+  $("slashCmdMenu")?.classList.remove("show");
+}
+
+function syncSlashMenu(){
+  const menu = $("slashCmdMenu");
+  if (!menu) return;
+  const val = $("inp").value || "";
+  if (!isMod() || !val.startsWith("/")) {
+    menu.classList.remove("show");
+    return;
+  }
+  const typed = val.toLowerCase();
+  const opts = [...menu.querySelectorAll(".slash-opt")];
+  let visibleCount = 0;
+  opts.forEach(btn => {
+    const tpl = (btn.dataset.cmdTemplate || "").toLowerCase();
+    const prefix = tpl.split(/\s+/)[0];
+    const matches = typed === "/" || prefix.startsWith(typed.split(/\s+/)[0]);
+    btn.style.display = matches ? "flex" : "none";
+    if (matches) visibleCount++;
+  });
+  menu.classList.toggle("show", visibleCount > 0);
+}
+
+$("slashMenuClose").onclick = hideSlashMenu;
+document.querySelectorAll("#slashCmdMenu .slash-opt").forEach(btn => {
+  btn.onclick = () => {
+    const tpl = btn.dataset.cmdTemplate || "/ban ";
+    const firstConnected = getOnlineUsersList().find(u => !sameUser(u, user) && u.toLowerCase() !== ADMIN.toLowerCase()) || "nick";
+    const inserted = tpl.replace("{nick}", firstConnected);
+    $("inp").value = inserted;
+    autoResize();
+    hideSlashMenu();
+    $("inp").focus();
+  };
+});
+
+// ═══ ETIQUETADO RÁPIDO CON @ ═══
+function hideMentionMenu(){
+  $("mentionCmdMenu")?.classList.remove("show");
+}
+
+function insertMentionAtCursor(targetNick){
+  const inp = $("inp");
+  const val = inp.value || "";
+  const cursor = typeof inp.selectionStart === "number" ? inp.selectionStart : val.length;
+  const beforeCursor = val.slice(0, cursor);
+  const afterCursor = val.slice(cursor);
+  const atMatch = beforeCursor.match(/(?:^|\s)@([\wáéíóúñüÁÉÍÓÚÑÜ _-]*)$/);
+
+  let nextVal;
+  if (atMatch) {
+    const matchStart = atMatch.index + (atMatch[0].startsWith("@") ? 0 : 1);
+    nextVal = val.slice(0, matchStart) + "@" + targetNick + " " + afterCursor;
+  } else {
+    const needsSpace = beforeCursor.length > 0 && !/\s$/.test(beforeCursor);
+    nextVal = beforeCursor + (needsSpace ? " " : "") + "@" + targetNick + " " + afterCursor;
+  }
+  inp.value = nextVal;
+  autoResize();
+  hideMentionMenu();
+  inp.focus();
+}
+
+function syncMentionMenu(){
+  const menu = $("mentionCmdMenu");
+  const listEl = $("mentionListOpts");
+  if (!menu || !listEl) return;
+  const inp = $("inp");
+  const val = inp.value || "";
+  if (val.startsWith("/")) {
+    menu.classList.remove("show");
+    return;
+  }
+  const cursor = typeof inp.selectionStart === "number" ? inp.selectionStart : val.length;
+  const beforeCursor = val.slice(0, cursor);
+  const atMatch = beforeCursor.match(/(?:^|\s)@([\wáéíóúñüÁÉÍÓÚÑÜ _-]*)$/);
+  if (!atMatch) {
+    menu.classList.remove("show");
+    return;
+  }
+  const query = (atMatch[1] || "").trim().toLowerCase();
+  const candidates = getOnlineUsersList()
+    .filter(u => !sameUser(u, user))
+    .filter(u => !query || u.toLowerCase().includes(query));
+
+  if (!candidates.length) {
+    listEl.innerHTML = `<div style="padding:8px 10px;font-size:12.5px;color:var(--muted)">Sin coincidencia entre conectados</div>`;
+    menu.classList.add("show");
+    return;
+  }
+
+  listEl.innerHTML = candidates.map(u => `
+    <button type="button" class="mention-opt" data-nick="${esc(u)}">
+      <span class="mention-av" style="background:${hcolor(u)}">${initials(u)}</span>
+      <span>@${esc(u)}</span>
+    </button>
+  `).join("");
+
+  listEl.querySelectorAll(".mention-opt").forEach(btn => {
+    btn.onclick = () => insertMentionAtCursor(btn.dataset.nick);
+  });
+  menu.classList.add("show");
+}
+
+$("mentionMenuClose").onclick = hideMentionMenu;
+$("mentionQuickBtn").onclick = () => {
+  if (!rulesAccepted()) { openRules(); return; }
+  hideSlashMenu();
+  const inp = $("inp");
+  const val = inp.value || "";
+  const needsSpace = val.length > 0 && !/\s$/.test(val);
+  inp.value = val + (needsSpace ? " " : "") + "@";
+  autoResize();
+  inp.focus();
+  syncMentionMenu();
+};
+
+let quickBanTarget = "";
+function openQuickBanModal(targetUser, defaultDuration="60"){
+  if (!isMod()) return;
+  if (!targetUser || sameUser(targetUser, user) || targetUser.toLowerCase() === ADMIN.toLowerCase()) return;
+  quickBanTarget = targetUser;
+  $("qbTargetName").textContent = targetUser;
+  $("qbDurationSel").value = defaultDuration;
+  $("qbReasonInp").value = "";
+  $("quickBanModal").classList.add("show");
+  setTimeout(() => $("qbReasonInp").focus(), 50);
+}
+$("qbCancelBtn").onclick = () => $("quickBanModal").classList.remove("show");
+$("qbConfirmBtn").onclick = async () => {
+  if (!quickBanTarget) return;
+  const val = $("qbDurationSel").value;
+  const reason = $("qbReasonInp").value.trim();
+  $("qbConfirmBtn").disabled = true;
+  try {
+    await executeModBan({
+      targetName: quickBanTarget,
+      minutes: val === "perm" ? 0 : Number(val || 60),
+      permanent: val === "perm",
+      reason,
+      source: "menú de nick"
+    });
+    $("quickBanModal").classList.remove("show");
+  } finally {
+    $("qbConfirmBtn").disabled = false;
+  }
+};
+
+async function getBanRecord(name){
+  const clean = String(name || "").toLowerCase().trim();
+  const keysToCheck = [];
+  if (clean) keysToCheck.push(clean);
+  if (DEVICE_ID) keysToCheck.push("dev:" + DEVICE_ID);
+
+  try {
+    if (keysToCheck.length) {
+      const { data } = await sb.from("bans").select("*").in("nombre", keysToCheck);
+      for (const row of (data || [])) {
+        if (row.hasta && new Date(row.hasta).getTime() <= Date.now()) {
+          await sb.from("bans").delete().eq("nombre", row.nombre).catch(() => {});
+        } else {
+          setLocalDeviceBan(row);
+          return row;
+        }
+      }
+    }
+    if (DEVICE_ID) {
+      const byDev = await sb.from("bans").select("*").eq("device_id", DEVICE_ID).maybeSingle();
+      if (byDev?.data) {
+        if (byDev.data.hasta && new Date(byDev.data.hasta).getTime() <= Date.now()) {
+          await sb.from("bans").delete().eq("nombre", byDev.data.nombre).catch(() => {});
+        } else {
+          setLocalDeviceBan(byDev.data);
+          return byDev.data;
+        }
+      }
+    }
+  } catch(e){}
+
+  const localBan = getLocalDeviceBan();
+  if (localBan) {
+    try {
+      const checkKeys = [localBan.nombre, "dev:" + DEVICE_ID].filter(Boolean);
+      const { data, error } = await sb.from("bans").select("nombre").in("nombre", checkKeys);
+      if (!error && Array.isArray(data) && data.length === 0) {
+        setLocalDeviceBan(null);
+        return null;
+      }
+    } catch(e){}
+    return localBan;
+  }
+  return null;
+}
+
+$("loginBtn").onclick = async () => {
+  const rawName = $("loginName").value.trim().slice(0,20);
+  $("loginErr").textContent = "";
+  if (!rawName || rawName.length < 3) { $("loginErr").textContent = "El nombre debe tener al menos 3 caracteres."; return; }
+  if (!/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ _-]+$/.test(rawName)) {
+    $("loginErr").textContent = "Usá solo letras, números, espacios o guiones.";
+    return;
+  }
+
+  $("loginBtn").disabled = true;
+  $("loginErr").textContent = "Ingresando…";
+  const withTimeout = (prom, ms=4000) => Promise.race([
+    prom,
+    new Promise(res => setTimeout(() => res(null), ms))
+  ]);
+  try {
+    const cleanLower = rawName.toLowerCase();
+    if (cleanLower === ADMIN.toLowerCase()) {
+      const pinClean = $("loginPin").value.trim();
+      const pinHash = await sha256Hex(pinClean);
+      if (pinHash !== ADMIN_PIN_HASH) {
+        $("loginErr").textContent = "PIN incorrecto.";
+        $("loginBtn").disabled = false;
+        return;
+      }
+      isAdmin = true;
+      isRegisteredNick = true;
+      setLocalDeviceBan(null);
+    } else {
+      isAdmin = false;
+      const banRec = await withTimeout(getBanRecord(rawName), 3500);
+      if (banRec) {
+        const rem = formatRemainingTime(banRec.hasta);
+        $("loginErr").textContent = banRec.hasta
+          ? `🚫 Acceso bloqueado (${rem}).`
+          : "🚫 Este nick o dispositivo está bloqueado permanentemente.";
+        $("loginBtn").disabled = false;
+        return;
+      }
+
+      const statusRes = await withTimeout(sb.rpc("check_nick_status", {
+        p_nombre: cleanLower,
+        p_max_inactive_days: NICK_INACTIVE_DAYS
+      }), 4000);
+      const stData = statusRes?.data;
+      if (stData?.ok && stData.registered) {
+        isProtectedNickOnLogin = true;
+        $("loginNickPass").style.display = "block";
+        $("forgotPassBtn").style.display = "inline-block";
+        const passVal = $("loginNickPass").value;
+        if (!passVal) {
+          $("loginErr").textContent = "Este nick está registrado. Ingresá su contraseña.";
+          $("loginBtn").disabled = false;
+          return;
+        }
+        const passHash = await sha256Hex(passVal);
+        const verifyRes = await withTimeout(sb.rpc("verify_nick_login", {
+          p_nombre: cleanLower,
+          p_pass_hash: passHash,
+          p_max_inactive_days: NICK_INACTIVE_DAYS
+        }), 4000);
+        const vData = verifyRes?.data;
+        if (!vData?.ok) {
+          if (vData?.error === "locked") {
+            $("loginErr").textContent = "🔒 Demasiados intentos fallidos. Esperá 15 minutos.";
+          } else if (vData?.error === "expired") {
+            $("loginErr").textContent = "El registro venció por inactividad (25 días). Podés volver a entrar.";
+            isRegisteredNick = false;
+          } else {
+            const left = typeof vData?.attempts_left === "number" ? ` (${vData.attempts_left} intentos restantes)` : "";
+            $("loginErr").textContent = "Contraseña incorrecta" + left + ".";
+          }
+          $("loginBtn").disabled = false;
+          return;
+        }
+        isRegisteredNick = true;
+      } else {
+        isRegisteredNick = false;
+      }
+    }
+
+    const opCheck = await withTimeout(checkIsOp(rawName), 3500);
+    isOp = Boolean(opCheck);
+    user = rawName;
+    sessionStart = Date.now();
+    hostessSaidHello = false;
+    saveActiveSession();
+    requestNotificationPermissionOnce();
+    $("loginErr").textContent = "";
+    $("login").style.display = "none";
+    setupUI();
+  } catch (err) {
+    $("loginErr").textContent = "No se pudo verificar el ingreso. Intentá de nuevo.";
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+};
+
+async function checkIsOp(name){
+  try {
+    const { data } = await sb.from("ops").select("nombre").eq("nombre", name.toLowerCase().trim()).maybeSingle();
+    return !!data;
+  } catch(e){ return false; }
+}
+
+function refreshRegisterNickBtn(){
+  const btn = $("registerNickBtn");
+  if (!btn) return;
+  if (isAdmin) {
+    btn.style.display = "none";
+    return;
+  }
+  btn.style.display = "block";
+  btn.textContent = isRegisteredNick ? "✅ Nick registrado (25d)" : "🛡️ Registrar mi nick";
+}
+
+$("registerNickBtn").onclick = async () => {
+  if (isRegisteredNick) {
+    toast("Tu nick ya está registrado y protegido (25 días de vigencia).", "ok");
+    return;
+  }
+  await loadLearnedWords();
+  if (checkMsg(user) || findOffensiveMatch(user)) {
+    toast("🚫 Este nick no se puede registrar por normas del chat.", "err");
+    return;
+  }
+  $("regNickPreview").textContent = user;
+  $("regPassInp").value = "";
+  $("regPass2Inp").value = "";
+  $("regKeyInp").value = "";
+  $("regNickErr").textContent = "";
+  $("registerNickModal").classList.add("show");
+};
+$("regNickCancel").onclick = () => $("registerNickModal").classList.remove("show");
+$("regNickConfirm").onclick = async () => {
+  const p1 = $("regPassInp").value;
+  const p2 = $("regPass2Inp").value;
+  const keyVal = $("regKeyInp").value.trim();
+  $("regNickErr").textContent = "";
+  if (p1.length < 6) {
+    $("regNickErr").textContent = "La contraseña debe tener al menos 6 caracteres.";
+    return;
+  }
+  if (p1 !== p2) {
+    $("regNickErr").textContent = "Las contraseñas no coinciden.";
+    return;
+  }
+  if (keyVal.length < 4) {
+    $("regNickErr").textContent = "La palabra clave debe tener al menos 4 caracteres.";
+    return;
+  }
+  await loadLearnedWords();
+  if (checkMsg(user) || findOffensiveMatch(user)) {
+    $("regNickErr").textContent = "Este nick contiene términos no permitidos.";
+    return;
+  }
+  $("regNickConfirm").disabled = true;
+  try {
+    const passHash = await sha256Hex(p1);
+    const keyHash = await sha256Hex(keyVal.toLowerCase());
+    const { data, error } = await sb.rpc("register_nick", {
+      p_nombre: user.toLowerCase(),
+      p_pass_hash: passHash,
+      p_keyword_hash: keyHash,
+      p_max_inactive_days: NICK_INACTIVE_DAYS
+    });
+    if (error || !data?.ok) {
+      $("regNickErr").textContent = data?.error === "already_registered"
+        ? "Ese nick ya está registrado por otro usuario."
+        : "No se pudo registrar el nick.";
+      return;
+    }
+    isRegisteredNick = true;
+    saveActiveSession();
+    refreshRegisterNickBtn();
+    $("registerNickModal").classList.remove("show");
+    toast(`🛡️ Nick "${user}" registrado. Guardá tu palabra clave.`, "ok");
+  } catch(e){
+    $("regNickErr").textContent = "Error al conectar con Supabase.";
+  } finally {
+    $("regNickConfirm").disabled = false;
+  }
+};
+
+$("toggleGlobalPvBtn").onclick = () => {
+  noReceivePV = !noReceivePV;
+  localStorage.setItem("chat_no_pv", noReceivePV ? "1" : "0");
+  refreshGlobalPvBtn();
+  toast(noReceivePV ? "🔕 Ya no recibirás solicitudes de PV." : "🔔 Ahora podés recibir solicitudes de PV.", "info");
+};
+
+function setupUI(){
+  $("userAvatar").textContent = initials(user);
+  $("userAvatar").style.background = hcolor(user);
+  $("userName").textContent = user + (isAdmin ? " (Admin)" : isOp ? " (Mod)" : "");
+  refreshRegisterNickBtn();
+  if (isMod()) {
+    $("adminBtn").style.display = "block";
+    if (!isAdmin) {
+      $("tabOps").style.display = "none";
+      $("tabBc").style.display = "none";
+    }
+  } else {
+    $("adminBtn").style.display = "none";
+    $("adminPanel").classList.remove("show");
+    hideSlashMenu();
+  }
+  syncApkUrl();
+  if (rulesAccepted()) {
+    localStorage.setItem("chat_rules_ok", "1");
+    startChat();
+  } else {
+    $("lockScreen").style.display = "flex";
+    openRules();
+  }
+}
+
+function showEphemeralBanner(){
+  $("msgs").innerHTML = `<div class="sys-notice">🔒 Chat en vivo: los mensajes anteriores no se cargan y desaparecen al salir.</div>`;
+}
+
+function renderRooms(){
+  const groups = {};
+  ROOMS.forEach(r => { (groups[r.sec] = groups[r.sec] || []).push(r); });
+  const privs = JSON.parse(localStorage.getItem("chat_dms") || sessionStorage.getItem("chat_dms") || "[]");
+  const favList = [...favorites].filter(f => f !== user.toLowerCase());
+  let html = "";
+  if (favList.length){
+    html += `<div class="sec-title">⭐ Favoritos</div>`;
+    html += favList.map(fav => {
+      const id = dmId(fav);
+      const act = id === active ? " active" : "";
+      return `<div class="room${act}" data-fav="${esc(fav)}" title="Abrir PV con ${esc(fav)}"><span class="r-icon">⭐</span><span class="r-name">${esc(fav)}</span></div>`;
+    }).join("");
+  }
+  for (const [sec, list] of Object.entries(groups)){
+    html += `<div class="sec-title">${sec}</div>`;
+    html += list.map(r => {
+      const locked = !canEnterRoom(r.id) ? " locked" : "";
+      const act = r.id === active ? " active" : "";
+      return `<div class="room${act}${locked}" data-id="${r.id}">
+        <span class="r-icon">${r.icon}</span>
+        <span class="r-name">${esc(r.name)}</span>
+      </div>`;
+    }).join("");
+  }
+  if (privs.length){
+    html += `<div class="sec-title">Privados</div>`;
+    html += privs.map(p => {
+      const id = dmId(p);
+      const act = id === active ? " active" : "";
+      return `<div class="room${act}" data-id="${id}"><span class="r-icon">🔒</span><span class="r-name">${esc(p)}</span></div>`;
+    }).join("");
+  }
+  $("roomsList").innerHTML = html;
+  document.querySelectorAll("#roomsList .room[data-fav]").forEach(el => {
+    el.onclick = () => initiatePVRequest(el.dataset.fav);
+  });
+  document.querySelectorAll("#roomsList .room[data-id]").forEach(el => el.onclick = () => {
+    const id = el.dataset.id;
+    if (!canEnterRoom(id)) { toast("⛔ La sala Lesbianas es un espacio para mujeres.", "err"); return; }
+    active = id; replyTo = null;
+    saveActiveSession();
+    seen.clear();
+    showEphemeralBanner();
+    $("typing").textContent = "";
+    updateHeader(); renderRooms(); closeSidebar();
+    ensureChannel(active);
+    renderPvBanner();
+    renderGame(false);
+  });
+}
+
+function updateHeader(){
+  const info = roomInfo(active);
+  let readOnly = !!info?.readOnly && !isMod();
+  let placeholder = readOnly ? "Solo moderadores pueden escribir acá" : (isMod() ? "Escribí un mensaje, @nick o /…" : "Escribí un mensaje o @ para nombrar…");
+
+  if (isDM(active)){
+    const other = dmOther(active);
+    const pvAccepted = getDmState(other) === "accepted";
+    readOnly = !pvAccepted;
+    placeholder = pvAccepted ? "Escribí un mensaje privado o @…" : "Esperando aceptación del privado…";
+    $("picBtn").style.display = pvAccepted ? "flex" : "none";
+    $("gameBtn").style.display = pvAccepted ? "block" : "none";
+    $("closeDmBtn").style.display = "inline-flex";
+  } else {
+    $("picBtn").style.display = "none";
+    $("gameBtn").style.display = "none";
+    $("closeDmBtn").style.display = "none";
+  }
+  $("inp").disabled = readOnly;
+  $("send").disabled = readOnly;
+  $("inp").placeholder = placeholder;
+  $("replyBtn").style.display = replyTo ? "flex" : "none";
+}
+
+let chatCh = null;
+const channels = new Map();
+
+async function loadLearnedWords(){
+  try {
+    const { data, error } = await sb.from("bad_words").select("word,action,hits,added_by");
+    if (error || !data) return;
+    learnedWords.clear();
+    for (const row of data) {
+      const clean = flatten(row.word || "");
+      if (clean.length >= 3) {
+        learnedWords.set(clean, {
+          word: row.word,
+          action: row.action || "ban",
+          hits: row.hits || 1,
+          added_by: row.added_by || "hostess-auto"
+        });
+      }
+    }
+  } catch(e){}
+}
+
+function isGreetingText(text){
+  const norm = String(text || "")
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z\s!¡?¿]/g," ")
+    .trim();
+  return /^(hola+|buenas+|buen dia|buenos dias|buenas tardes|buenas noches|holas|hey|que tal)[\s!¡?¿]*$/i.test(norm);
+}
+
+function sendHostessHelloReply(targetUser){
+  if (hostessSaidHello) return;
+  hostessSaidHello = true;
+  const replyMsg = {
+    id: "hostess-hello-" + Date.now(),
+    room: active,
+    username: BOT_NAME,
+    role: "bot",
+    text: `¡Hola ${targetUser}! ¿Cómo andás?`,
+    ts: Date.now(),
+    h: now()
+  };
+  renderMsg(replyMsg);
+  scrollBottom();
+  if (!isDM(active)) {
+    const ch = channels.get(active);
+    if (ch) ch.send({type:"broadcast", event:"msg", payload: replyMsg});
+  }
+}
+
+function findOffensiveMatch(text){
+  const f = flatten(text);
+  if (!f) return null;
+  for (const [normKey, info] of learnedWords.entries()) {
+    if (normKey.length >= 3 && f.includes(normKey)) {
+      return { key: normKey, ...info };
+    }
+  }
+  return null;
+}
+
+async function learnOffensiveWord(rawWord, action="ban", addedBy="hostess-auto"){
+  const clean = flatten(rawWord);
+  if (!clean || clean.length < 3) return null;
+  const existing = learnedWords.get(clean);
+  const nextHits = (existing?.hits || 0) + 1;
+  const finalAction = action || existing?.action || "ban";
+  const finalAuthor = existing?.added_by || addedBy || user || "hostess-auto";
+  learnedWords.set(clean, { word: clean, action: finalAction, hits: nextHits, added_by: finalAuthor });
+  try {
+    await sb.from("bad_words").upsert({
+      word: clean,
+      action: finalAction,
+      hits: nextHits,
+      added_by: finalAuthor
+    });
+  } catch(e){}
+  return { word: clean, action: finalAction, hits: nextHits, added_by: finalAuthor };
+}
+
+function extractCandidateSlurs(text){
+  const tokens = String(text || "")
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .split(/[^a-z0-9@$.!+]+/)
+    .map(t => flatten(t))
+    .filter(t => t.length >= 4 && !["para","como","esto","esta","estos","estas","hola","todo","todos","nada","porque","cuando","donde","bien","mal","aqui","ahi","alla","pero","mas","muy","sin","con","por","del","las","los","una","uno"].includes(t));
+  return [...new Set(tokens)].slice(0, 2);
+}
+
+async function enforceHostessPunishment(text){
+  const matched = findOffensiveMatch(text);
+  const candidates = matched ? [matched.key] : extractCandidateSlurs(text);
+  for (const cand of candidates) {
+    await learnOffensiveWord(cand, "ban", matched ? BOT_NAME : "aprendizaje-usuario");
+  }
+
+  const uKey = user.toLowerCase();
+  const count = (userOffenses.get(uKey) || 0) + 1;
+  userOffenses.set(uKey, count);
+
+  const shouldBan = (matched?.action === "ban") || count >= 1;
+  if (shouldBan) {
+    const reasonText = `Hostess: palabra ofensiva (${candidates.join(", ") || "falta"})`;
+    await saveBanRowCompatible({
+      nombre: uKey,
+      hasta: null,
+      motivo: reasonText,
+      device_id: DEVICE_ID,
+      banned_by: BOT_NAME,
+      banned_role: "bot"
+    });
+    await saveBanRowCompatible({
+      nombre: "dev:" + DEVICE_ID,
+      hasta: null,
+      motivo: `Dispositivo de ${user} (${reasonText})`,
+      device_id: DEVICE_ID,
+      banned_by: BOT_NAME,
+      banned_role: "bot"
+    });
+    const kickPayload = {
+      target: user,
+      reason: `🤖 ${BOT_NAME} detectó lenguaje ofensivo y aplicó baneo permanente.`,
+      hasta: null,
+      motivo: reasonText
+    };
+    chatCh?.send({ type:"broadcast", event:"kick", payload: kickPayload });
+    triggerKick(kickPayload.reason, kickPayload);
+    return true;
+  }
+  return false;
+}
+
+function startChat(){
+  if (chatStarted) return;
+  chatStarted = true;
+  if (!canEnterRoom(active)) active = "general";
+  saveActiveSession();
+  showEphemeralBanner();
+  renderRooms();
+  updateHeader();
+  connectMain();
+  ensureChannel(active);
+  if (active !== "general") ensureChannel("general");
+  if (isDM(active)) renderPvBanner();
+  loadLearnedWords();
+}
+
+function renderPvBanner(){
+  $("msgs").querySelector(".pv-banner")?.remove();
+  if (!isDM(active)) return;
+  const other = dmOther(active);
+  const st = getDmState(other);
+  if (st === "accepted") return;
+
+  const box = document.createElement("div");
+  box.className = "pv-banner";
+  if (st === "pending_in") {
+    box.innerHTML = `
+      <p>🔔 <b>${esc(other)}</b> quiere iniciar un chat privado con vos.</p>
+      <div class="pv-btns">
+        <button class="btn primary" id="pvAcceptBtn">✅ Aceptar PV</button>
+        <button class="btn" id="pvRejectBtn" style="border-color:var(--red);color:var(--red)">❌ Rechazar</button>
+      </div>
+    `;
+    $("msgs").appendChild(box);
+    $("pvAcceptBtn").onclick = () => acceptPVRequest(other);
+    $("pvRejectBtn").onclick = () => rejectPVRequest(other);
+  } else if (st === "rejected") {
+    box.innerHTML = `<p>🚫 <b>${esc(other)}</b> rechazó o tiene bloqueada la solicitud de privado.</p>`;
+    $("msgs").appendChild(box);
+  } else {
+    box.innerHTML = `
+      <p>⏳ Esperando que <b>${esc(other)}</b> acepte tu solicitud de privado para poder enviar mensajes o fotos.</p>
+      <div class="pv-btns">
+        <button class="btn" id="pvResendBtn">🔔 Reenviar notificación</button>
+      </div>
+    `;
+    $("msgs").appendChild(box);
+    $("pvResendBtn").onclick = () => {
+      sendToUserInbox(other, { type:"pv_req", from: user, room: dmId(other), ts: Date.now() }, "pv_req");
+      toast(`Notificación reenviada a ${other}`, "info");
+    };
+  }
+}
+
+function initiatePVRequest(other){
+  const target = String(other || "").trim().slice(0,20);
+  if (!target || sameUser(target, user)) return;
+  if (blockedUsers.has(target.toLowerCase())) {
+    toast(`Tenés bloqueado a ${target}. Desbloquealo primero.`, "err");
+    return;
+  }
+  const list = JSON.parse(localStorage.getItem("chat_dms") || "[]");
+  if (!list.some(x => x.toLowerCase() === target.toLowerCase())) {
+    list.push(target);
+    localStorage.setItem("chat_dms", JSON.stringify(list));
+  }
+  const curState = getDmState(target);
+  if (curState !== "accepted" && curState !== "pending_in") {
+    setDmState(target, "pending_out");
+    sendToUserInbox(target, { type:"pv_req", from: user, room: dmId(target), ts: Date.now() }, "pv_req");
+    toast(`🔔 Solicitud de PV enviada a ${target}`, "info");
+  }
+  active = dmId(target);
+  replyTo = null;
+  saveActiveSession();
+  seen.clear();
+  showEphemeralBanner();
+  renderRooms();
+  updateHeader();
+  ensureChannel(active);
+  renderPvBanner();
+  closeSidebar();
+}
+
+function acceptPVRequest(other){
+  setDmState(other, "accepted");
+  sendToUserInbox(other, { type:"pv_accept", from: user, room: dmId(other), ts: Date.now() }, "pv_accept");
+  toast(`✅ Aceptaste el privado con ${other}`, "ok");
+  if (active === dmId(other)) {
+    $("msgs").querySelector(".pv-banner")?.remove();
+    updateHeader();
+  }
+}
+
+function rejectPVRequest(other){
+  setDmState(other, "rejected");
+  sendToUserInbox(other, { type:"pv_reject", from: user, room: dmId(other), ts: Date.now() }, "pv_reject");
+  toast(`Rechazaste el privado de ${other}`, "info");
+  if (active === dmId(other)) {
+    closeActivePV();
+  }
+}
+
+let inboxCh = null;
+function connectInbox(){
+  if (inboxCh || !user) return;
+  inboxCh = sb.channel("inbox-" + user.toLowerCase());
+  inboxCh.on("broadcast", {event:"kick"}, ({payload}) => {
+    if (payload?.target && sameUser(payload.target, user)) {
+      triggerKick(payload.reason, payload);
+    }
+  });
+  inboxCh.on("broadcast", {event:"dm"}, ({payload}) => {
+    if (!payload || !isDM(payload.room) || !isMyDM(payload.room)) return;
+    if (payload.username && !sameUser(payload.username, user)) {
+      if (blockedUsers.has(payload.username.toLowerCase())) return;
+      if (getDmState(payload.username) !== "accepted") return;
+      registerIncomingDM(payload.username);
+      const preview = payload.img ? "📷 te envió una foto" : (payload.text || "te escribió un PV");
+      toast(`🔒 PV de ${payload.username}: ${preview}`, "info");
+      notifySystem(`🔒 Privado de ${payload.username}`, preview);
+    }
+    ensureChannel(payload.room);
+    addMsg(payload);
+  });
+  inboxCh.on("broadcast", {event:"pv_req"}, ({payload}) => {
+    if (!payload?.from || sameUser(payload.from, user)) return;
+    const senderLower = payload.from.toLowerCase();
+    if (noReceivePV || blockedUsers.has(senderLower) || pvBlockedUsers.has(senderLower)) {
+      sendToUserInbox(payload.from, { type:"pv_reject", from: user, room: dmId(payload.from), ts: Date.now() }, "pv_reject");
+      return;
+    }
+    registerIncomingDM(payload.from);
+    if (getDmState(payload.from) !== "accepted") {
+      setDmState(payload.from, "pending_in");
+    }
+    notifySystem(`🔔 Solicitud de PV de ${payload.from}`, `${payload.from} quiere chatear en privado con vos.`);
+    if (active === dmId(payload.from)) {
+      renderPvBanner();
+      updateHeader();
+    } else {
+      const el = document.createElement("div");
+      el.className = "toast info";
+      el.style.cursor = "pointer";
+      el.innerHTML = `🔔 <b>${esc(payload.from)}</b> te envió un PV · <u>Tocar para ver</u>`;
+      el.onclick = () => {
+        el.remove();
+        active = dmId(payload.from);
+        replyTo = null;
+        saveActiveSession();
+        seen.clear();
+        showEphemeralBanner();
+        renderRooms();
+        updateHeader();
+        ensureChannel(active);
+        renderPvBanner();
+      };
+      $("toasts").appendChild(el);
+      setTimeout(() => el.remove(), 8000);
+    }
+  });
+  inboxCh.on("broadcast", {event:"pv_accept"}, ({payload}) => {
+    if (!payload?.from) return;
+    setDmState(payload.from, "accepted");
+    registerIncomingDM(payload.from);
+    toast(`✅ ${payload.from} aceptó tu privado`, "ok");
+    notifySystem(`✅ PV aceptado`, `${payload.from} aceptó tu chat privado.`);
+    if (active === dmId(payload.from)) {
+      $("msgs").querySelector(".pv-banner")?.remove();
+      updateHeader();
+    }
+  });
+  inboxCh.on("broadcast", {event:"pv_reject"}, ({payload}) => {
+    if (!payload?.from) return;
+    setDmState(payload.from, "rejected");
+    toast(`🚫 ${payload.from} rechazó tu privado`, "err");
+    if (active === dmId(payload.from)) {
+      renderPvBanner();
+      updateHeader();
+    }
+  });
+  inboxCh.on("broadcast", {event:"game"}, ({payload}) => {
+    handleIncomingGameEvent(payload);
+  });
+  inboxCh.subscribe();
+}
+
+function sendToUserInbox(targetUser, payload, eventName="dm"){
+  if (!targetUser) return;
+  const ch = sb.channel("inbox-" + targetUser.toLowerCase());
+  ch.subscribe(status => {
+    if (status === "SUBSCRIBED") {
+      ch.send({type:"broadcast", event:eventName, payload}).finally(() => {
+        setTimeout(() => { try { sb.removeChannel(ch); } catch(e){} }, 1500);
+      });
+    }
+  });
+}
+
+function connectMain(){
+  if (!navigator.onLine) {
+    setConnectionBadge("disconnected", "Sin conexión");
+    return;
+  }
+  setConnectionBadge("reconnecting", "Conectando…");
+  connectInbox();
+  if (chatCh) {
+    try { sb.removeChannel(chatCh); } catch(e){}
+    chatCh = null;
+  }
+  chatCh = sb.channel("chat-rooms", {config:{presence:{key: user}}});
+  chatCh.on("broadcast", {event:"msg"}, ({payload}) => {
+    if (payload && isDM(payload.room)) return;
+    addMsg(payload);
+  });
+  chatCh.on("broadcast", {event:"kick"}, ({payload}) => {
+    if (payload?.target && sameUser(payload.target, user)) {
+      triggerKick(payload.reason, payload);
+    }
+  });
+  chatCh.on("presence", {event:"sync"}, refreshOnline);
+  chatCh.on("presence", {event:"join"}, refreshOnline);
+  chatCh.on("presence", {event:"leave"}, refreshOnline);
+  chatCh.subscribe(async s => {
+    if (s === "SUBSCRIBED"){
+      setConnectionBadge("connected", "Conectado");
+      try {
+        await chatCh.track({user, device_id: DEVICE_ID, online_at: new Date().toISOString()});
+      } catch(e){}
+    } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT" || s === "CLOSED"){
+      setConnectionBadge("disconnected", "Desconectado");
+    } else {
+      setConnectionBadge("reconnecting", "Conectando…");
+    }
+  });
+}
+
+function reconnectAllNow(manual=false){
+  if (!user || !chatStarted) return;
+  if (!navigator.onLine) {
+    setConnectionBadge("disconnected", "Sin conexión");
+    if (manual) toast("Sin internet. Revisá tu conexión y tocá Reconectar.", "err");
+    return;
+  }
+  setConnectionBadge("reconnecting", "Reconectando…");
+  if (!chatCh || chatCh.state !== "joined") {
+    connectMain();
+  } else {
+    chatCh.track({user, device_id: DEVICE_ID, online_at: new Date().toISOString()})
+      .then(() => setConnectionBadge("connected", "Conectado"))
+      .catch(() => connectMain());
+  }
+  if (!inboxCh || inboxCh.state !== "joined") {
+    try { if (inboxCh) sb.removeChannel(inboxCh); } catch(e){}
+    inboxCh = null;
+    connectInbox();
+  }
+  if (active) {
+    const ch = channels.get(active);
+    if (!ch || ch.state !== "joined") {
+      try { if (ch) sb.removeChannel(ch); } catch(e){}
+      channels.delete(active);
+      subscribed.delete(active);
+      ensureChannel(active);
+    }
+  }
+  if (manual) toast("Reconectando al chat…", "info");
+}
+
+$("reconnectBtn").onclick = () => reconnectAllNow(true);
+window.addEventListener("online", () => {
+  toast("Conexión recuperada", "ok");
+  reconnectAllNow(false);
+});
+window.addEventListener("offline", () => {
+  setConnectionBadge("disconnected", "Sin conexión");
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") reconnectAllNow(false);
+});
+window.addEventListener("focus", () => reconnectAllNow(false));
+
+async function triggerKick(reason, kickPayload=null){
+  if (isAdmin) return;
+  const hasta = kickPayload && "hasta" in kickPayload ? kickPayload.hasta : null;
+  const motivo = kickPayload?.motivo || reason || "Expulsado por moderación";
+  setLocalDeviceBan({
+    nombre: user ? user.toLowerCase() : "",
+    hasta,
+    motivo
+  });
+  if (DEVICE_ID && user) {
+    saveBanRowCompatible({
+      nombre: "dev:" + DEVICE_ID,
+      hasta,
+      motivo: `Dispositivo de ${user}: ${motivo}`,
+      device_id: DEVICE_ID
+    }).catch(() => {});
+  }
+  if (reason) $("kickp").textContent = reason;
+  $("kick").style.display = "flex";
+  inboxCh = null; try { sb.removeAllChannels(); } catch(e){}
+  clearAllSessionData();
+}
+
+function getOnlineUsersList(){
+  if (!chatCh) return user ? [user] : [];
+  const st = chatCh.presenceState();
+  const users = new Set();
+  for (const k in st) (st[k]||[]).forEach(p => { if (p.user) users.add(p.user); });
+  if (user) users.add(user);
+  return [...users].sort((a,b) => a.localeCompare(b, "es"));
+}
+
+function renderOnlineModal(){
+  const list = getOnlineUsersList();
+  $("onlineModalCount").textContent = list.length;
+  $("onlineListBody").innerHTML = list.map(u => {
+    const isMe = sameUser(u, user);
+    const isFav = favorites.has(u.toLowerCase());
+    const isBlk = blockedUsers.has(u.toLowerCase());
+    const tag = isMe ? "Vos" : (isBlk ? "🚫 Bloqueado" : (isFav ? "⭐ Favorito" : (isMod() ? "🛡️ Moderar" : "Tocar para opciones")));
+    return `<div class="online-user-row" data-u="${esc(u)}">
+      <div class="ou-av" style="background:${hcolor(u)}">${initials(u)}</div>
+      <div class="ou-name">${esc(u)}</div>
+      <div class="ou-tag">${tag}</div>
+    </div>`;
+  }).join("") || "<div style='color:var(--muted)'>Sin usuarios conectados</div>";
+
+  $("onlineListBody").querySelectorAll(".online-user-row").forEach(row => {
+    row.onclick = ev => {
+      const targetUser = row.dataset.u;
+      if (sameUser(targetUser, user)) {
+        toast("Ese sos vos (" + user + ")", "info");
+        return;
+      }
+      openUserMenu(targetUser, ev.clientX, ev.clientY);
+    };
+  });
+}
+
+$("onlineBtn").onclick = () => {
+  renderOnlineModal();
+  $("onlineModal").classList.add("show");
+};
+
+function refreshOnline(){
+  const list = getOnlineUsersList();
+  $("onlineCount").textContent = list.length;
+  if ($("onlineModal").classList.contains("show")) {
+    renderOnlineModal();
+  }
+  if ($("mentionCmdMenu")?.classList.contains("show")) {
+    syncMentionMenu();
+  }
+}
+
+function handleIncomingGameEvent(payload){
+  if (!payload || !payload.room) return;
+  if (payload.end) {
+    if (G && G.room === payload.room) {
+      G = null;
+      $("gameModal").classList.remove("show");
+      toast("El juego 1v1 terminó.", "info");
+    }
+    return;
+  }
+  const st = payload.g;
+  if (!st) return;
+  const gKey = st._g || payload.game;
+  G = { game: gKey, room: payload.room, st };
+  if (isDM(payload.room) && !sameUser(dmOther(payload.room), user)) {
+    registerIncomingDM(dmOther(payload.room));
+  }
+  if (payload.room === active) {
+    renderGame(true);
+  } else {
+    toast(`🎮 ${st.players?.[0] || "Tu contacto"} inició ${GAMES[gKey]?.name || "un juego"} en privado`, "info");
+  }
+}
+
+function ensureChannel(id){
+  if (subscribed.has(id)) return;
+  subscribed.add(id);
+  const ch = sb.channel("room-" + id);
+  ch.on("broadcast", {event:"msg"}, ({payload}) => addMsg(payload));
+  ch.on("broadcast", {event:"del"}, ({payload}) => {
+    if (payload?.id) $("msgs").querySelector(`[data-msgid="${CSS.escape(String(payload.id))}"]`)?.remove();
+  });
+  ch.on("broadcast", {event:"typing"}, ({payload}) => {
+    if (payload.room !== active || sameUser(payload.user, user)) return;
+    $("typing").textContent = payload.user + " está escribiendo…";
+    clearTimeout(typingTimers.get("t"));
+    typingTimers.set("t", setTimeout(() => { $("typing").textContent = ""; }, 2500));
+  });
+  ch.on("broadcast", {event:"game"}, ({payload}) => {
+    handleIncomingGameEvent(payload);
+  });
+  ch.subscribe();
+  channels.set(id, ch);
+}
+
+function scrollBottom(){ $("msgs").scrollTop = $("msgs").scrollHeight; }
+
+function mentionsCurrentUser(text){
+  if (!user || !text) return false;
+  const escapedNick = user.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`(^|\\s)@${escapedNick}(?=$|[\\s.,!?;:()\\[\\]]|$)`, "i");
+  return re.test(String(text));
+}
+
+function renderMsg(m){
+  if (m.ts && sessionStart && m.ts < sessionStart) return;
+  if (m.username && !sameUser(m.username, user) && blockedUsers.has(m.username.toLowerCase())) return;
+  const key = m.id ? String(m.id) : (m.room + "_" + m.ts + "_" + m.username);
+  if (seen.has(key)) return; seen.add(key);
+
+  const mine = sameUser(m.username, user);
+  if (!mine && m.username && m.username.toLowerCase() !== BOT_NAME.toLowerCase() && mentionsCurrentUser(m.text || "")) {
+    toast(`🏷️ ${m.username} te etiquetó en ${roomLabel(m.room)}`, "info");
+    notifySystem(`🏷️ ${m.username} te etiquetó`, m.text || "");
+  }
+
+  const yt = m.yt || ytId(m.text || "");
+  const imgSrc = m.img ? safeImg(m.img) : "";
+  let bodyHTML;
+  if (imgSrc) bodyHTML = `<img class="chat-img" src="${esc(imgSrc)}" loading="lazy" alt="foto">`;
+  else if (yt) bodyHTML = ytHTML(yt);
+  else bodyHTML = linkify(esc(m.text || ""));
+
+  if (m.reply_to){
+    const orig = $("msgs").querySelector(`[data-msgid="${CSS.escape(String(m.reply_to))}"]`);
+    if (orig){
+      const origName = orig.dataset.user;
+      const origText = (orig.querySelector(".text")?.textContent || "").slice(0,60);
+      bodyHTML = `<div class="reply-preview"><b>${esc(origName)}</b>: ${esc(origText)}…</div>` + bodyHTML;
+    }
+  }
+
+  const roleTag = m.role === "admin" ? `<span class="badge-role">ADMIN</span>` : (m.role === "op" ? `<span class="badge-role">MOD</span>` : "");
+  const canDelete = mine || isMod();
+
+  const div = document.createElement("div");
+  div.className = "msg";
+  div.dataset.msgid = m.id || "";
+  div.dataset.user = m.username;
+  div.innerHTML = `
+    <div class="av" style="background:${hcolor(m.username)}">${initials(m.username)}</div>
+    <div class="body">
+      <div class="head">
+        <span class="name">${esc(m.username)}</span>
+        ${roleTag}
+        <span class="time">${esc(m.h || now())}</span>
+        <div class="actions">
+          <button data-act="reply" title="Responder">↩</button>
+          <button data-act="react" title="Reaccionar">😀</button>
+          ${canDelete ? '<button data-act="delete" title="Borrar">🗑️</button>' : ''}
+          ${!mine ? '<button data-act="report" title="Reportar">🚩</button>' : ''}
+        </div>
+      </div>
+      <div class="text">${bodyHTML}</div>
+      <div class="reactions"></div>
+    </div>`;
+  $("msgs").appendChild(div);
+  const imgEl = div.querySelector("img.chat-img");
+  if (imgEl) imgEl.onclick = () => openImagePreview(imgEl.src);
+  div.querySelector('[data-act="reply"]').onclick = () => { replyTo = {id:m.id, user:m.username, text:m.text}; updateHeader(); $("inp").focus(); };
+  div.querySelector('[data-act="react"]').onclick = () => openReactionPicker(m.id, div);
+  const rep = div.querySelector('[data-act="report"]');
+  if (rep) rep.onclick = () => reportUser(m.username);
+  const del = div.querySelector('[data-act="delete"]');
+  if (del) del.onclick = () => deleteMsg(m.id, div);
+  const openMenuHandler = ev => {
+    if (mine) return;
+    ev.stopPropagation();
+    openUserMenu(m.username, ev.clientX, ev.clientY);
+  };
+  div.querySelector(".name").onclick = openMenuHandler;
+  div.querySelector(".av").onclick = openMenuHandler;
+  bindPlayers();
+  if (m.id && !String(m.id).startsWith("hostess-")) loadReactions(m.id, div);
+}
+
+function isMyDM(roomId){
+  if (!isDM(roomId) || !user) return false;
+  const parts = roomId.slice(3).split("|");
+  return parts.includes(user.trim().toLowerCase());
+}
+
+function registerIncomingDM(senderName){
+  if (!senderName || sameUser(senderName, user)) return;
+  const list = JSON.parse(localStorage.getItem("chat_dms") || "[]");
+  if (!list.some(x => x.toLowerCase() === senderName.toLowerCase())) {
+    list.push(senderName);
+    localStorage.setItem("chat_dms", JSON.stringify(list));
+    renderRooms();
+  }
+}
+
+function addMsg(m){
+  if (!m || !m.room) return;
+  if (isDM(m.room)) {
+    if (!isMyDM(m.room)) return;
+    if (m.username && !sameUser(m.username, user)) {
+      registerIncomingDM(m.username);
+      if (m.room !== active) {
+        const preview = m.img ? "📷 te envió una foto" : (m.text || "te escribió un PV");
+        toast(`🔒 PV de ${m.username}: ${preview}`, "info");
+        notifySystem(`🔒 Privado de ${m.username}`, preview);
+      }
+    }
+  }
+  if (m.room !== active) return;
+  renderMsg(m);
+  scrollBottom();
+}
+
+function ytId(url){
+  const m = String(url||"").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+function ytHTML(id){
+  return `<div class="ytp" data-id="${esc(id)}"><div id="ytplayer"><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" loading="lazy" alt="YouTube"><div class="play">▶</div></div></div>`;
+}
+function bindPlayers(){
+  document.querySelectorAll(".ytp").forEach(el => {
+    if (el.dataset.done) return; el.dataset.done = "1";
+    el.onclick = () => {
+      el.innerHTML = `<div style="position:relative"><button class="ytclose" style="position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border:none;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:13px">✕</button><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(el.dataset.id)}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px"></iframe></div>`;
+      el.querySelector(".ytclose").onclick = ev => { ev.stopPropagation(); el.remove(); };
+    };
+  });
+}
+function linkify(text){
+  const myNickLower = (user || "").toLowerCase();
+  return text.replace(/@([\wáéíóúñüÁÉÍÓÚÑÜ -]{2,22})/gi, (full, n) => {
+    const cleanNick = n.trim();
+    const isMe = myNickLower && cleanNick.toLowerCase() === myNickLower;
+    return `<span class="mention${isMe ? " me" : ""}">@${cleanNick}</span>`;
+  });
+}
+
+async function deleteMsg(id, div){
+  if (!confirm("¿Borrar este mensaje?")) return;
+  try {
+    if (id && !String(id).startsWith("hostess-")) await sb.from("messages").delete().eq("id", id);
+    div.remove();
+    const ch = channels.get(active);
+    if (ch && id) ch.send({type:"broadcast", event:"del", payload:{id}});
+    toast("Mensaje borrado", "ok");
+  } catch(e){ toast("No se pudo borrar", "err"); }
+}
+
+function reportUser(username){
+  const reason = prompt("¿Por qué reportás a " + username + "?");
+  if (!reason) return;
+  sb.from("reports").insert({reporter:user, reported:username, reason:reason.slice(0,200), room:active})
+    .then(() => toast("🚩 Reporte enviado", "ok"))
+    .catch(() => toast("No se pudo enviar", "err"));
+}
+
+async function sendMsg(payload){
+  const info = roomInfo(active);
+  if (info?.readOnly && !isMod()) {
+    toast("⛔ Solo moderadores pueden escribir en esta sala.", "err");
+    return;
+  }
+  if (isDM(active) && getDmState(dmOther(active)) !== "accepted") {
+    toast("⏳ El otro usuario debe aceptar el privado antes de enviar mensajes o fotos.", "err");
+    return;
+  }
+  if (payload.img && !isDM(active)) {
+    toast("⛔ Las fotos solo se pueden enviar en privado.", "err");
+    return;
+  }
+  const msg = {
+    room: active,
+    username: user,
+    role: isAdmin ? "admin" : (isOp ? "op" : "user"),
+    text: payload.text ? payload.text.slice(0, 1000) : null,
+    img: isDM(active) ? (payload.img || null) : null,
+    yt: payload.yt || null,
+    reply_to: replyTo?.id || null,
+    ts: Date.now()
+  };
+  try {
+    const { data } = await sb.from("messages").insert({
+      room: msg.room, username: msg.username, text: msg.text,
+      img: msg.img, yt: msg.yt, reply_to: msg.reply_to, ts: msg.ts
+    }).select().single();
+    if (data) msg.id = data.id;
+  } catch(e){}
+  if (!msg.id) msg.id = "msg-" + msg.ts + "-" + Math.random().toString(36).slice(2,7);
+  msg.h = now();
+  renderMsg(msg);
+  scrollBottom();
+  const ch = channels.get(active);
+  if (ch) ch.send({type:"broadcast", event:"msg", payload: msg});
+  if (isDM(active)) {
+    sendToUserInbox(dmOther(active), msg);
+  }
+  replyTo = null; updateHeader();
+}
+
+const rateState = { msgs: [], last: 0 };
+function rateAllow(){
+  if (isMod()) return true;
+  const t = Date.now();
+  rateState.msgs = rateState.msgs.filter(x => t - x < 10000);
+  if (rateState.msgs.length >= 8) return false;
+  if (t - rateState.last < 700) return false;
+  rateState.msgs.push(t); rateState.last = t; return true;
+}
+
+async function send(){
+  if (!rulesAccepted()) { openRules(); return; }
+  requestNotificationPermissionOnce();
+  hideSlashMenu();
+  hideMentionMenu();
+  const text = $("inp").value.trim();
+  if (!text) return;
+
+  if (/^[\/!](?:ban|unban)(?:\s|$)/i.test(text)) {
+    $("inp").value = ""; autoResize();
+    await handleModTextCommand(text);
+    return;
+  }
+
+  const cmd = text.match(/^[!\/]yt\s+(.+)$/i);
+  if (cmd) { $("inp").value = ""; autoResize(); searchYT(cmd[1].trim()); return; }
+  if (!isMod() && checkMsg(text)) { toast("🚫 Mensaje bloqueado: solo +18", "err"); return; }
+  if (!isMod() && findOffensiveMatch(text)) {
+    $("inp").value = ""; autoResize();
+    await enforceHostessPunishment(text);
+    return;
+  }
+  if (!rateAllow()) { toast("⏳ Vas muy rápido", "err"); return; }
+  $("inp").value = ""; autoResize();
+  await sendMsg({text});
+  if (!hostessSaidHello && isGreetingText(text)) {
+    setTimeout(() => sendHostessHelloReply(user), 350);
+  }
+}
+
+$("inp").addEventListener("input", () => {
+  autoResize();
+  syncSlashMenu();
+  syncMentionMenu();
+  if (!rulesAccepted()) return;
+  const ch = channels.get(active);
+  if (ch) ch.send({type:"broadcast", event:"typing", payload:{user, room:active, ts:Date.now()}});
+});
+function autoResize(){
+  const t = $("inp"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 120) + "px";
+}
+$("inp").addEventListener("keydown", e => {
+  if (e.key === "Escape") { hideSlashMenu(); hideMentionMenu(); return; }
+  if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); hideSlashMenu(); hideMentionMenu(); send(); }
+});
+$("send").onclick = send;
+$("replyBtn").onclick = () => { replyTo = null; updateHeader(); $("inp").focus(); };
+
+const LEET = {"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","8":"b","@":"a","$":"s","!":"i","+":"t"};
+function flatten(s){
+  let t = String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  t = t.replace(/[0134578@$!+]/g, c => LEET[c]||c);
+  t = t.replace(/([a-z])[\s\.\-_]+([a-z])/g, "$1$2").replace(/([a-z])[\s\.\-_]+([a-z])/g, "$1$2");
+  return t.replace(/[^a-z]/g,"");
+}
+const BLOCK = ["menor","menores","quinceanera","preadolescente","adolescente","preteen","teen","teenager","ninita","puberto","underage","under18","sub18","pedofil","lolita","colegiala","jardincito"];
+const AGE = ["uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","anitos"];
+function checkMsg(text){
+  const f = flatten(text);
+  if (BLOCK.some(w => f.includes(w))) return true;
+  if (f.includes("menorde") || f.includes("menosde")) return true;
+  if (/(tengo|soy|cumplo|edad)/.test(f) && (AGE.some(w => f.includes(w)) || (text.match(/\d{1,2}/g)||[]).some(v => +v < 18))) return true;
+  return false;
+}
+
+const REACTIONS = ["👍","❤️","😂","😮","😢","🔥"];
+
+function closeUserMenu(){
+  $("userActionMenu")?.remove();
+}
+
+function openUserMenu(targetUser, x=window.innerWidth/2, y=window.innerHeight/2){
+  closeUserMenu();
+  if (!targetUser || sameUser(targetUser, user)) return;
+  const lowerTarget = targetUser.toLowerCase();
+  const isFav = favorites.has(lowerTarget);
+  const isPvBlk = pvBlockedUsers.has(lowerTarget);
+  const isBlk = blockedUsers.has(lowerTarget);
+  const canModerateTarget = isMod() && lowerTarget !== ADMIN.toLowerCase();
+  const modActionsHtml = canModerateTarget ? `
+    <div class="um-mod-label">🛡️ Moderación</div>
+    <button data-um="mod_ban_1h" class="danger">⏱️ Banear 1 hora</button>
+    <button data-um="mod_ban_time" class="danger">🔨 Banear por tiempo…</button>
+    <button data-um="mod_ban_perm" class="danger">⛔ Banear permanente</button>
+    <div class="um-sep"></div>
+  ` : "";
+
+  const box = document.createElement("div");
+  box.id = "userActionMenu";
+  box.className = "user-menu";
+  box.innerHTML = `
+    <div class="um-head"><span>👤 ${esc(targetUser)}</span><button id="umClose" style="padding:2px 6px;color:var(--muted)">✕</button></div>
+    ${modActionsHtml}
+    <button data-um="fav">${isFav ? "⭐ Quitar de favoritos" : "⭐ Agregar a favoritos"}</button>
+    <button data-um="mention">🏷️ Nombrar (@${esc(targetUser)})</button>
+    <button data-um="pv">🔒 Enviar privado (PV)</button>
+    <button data-um="pvblock">${isPvBlk ? "🔔 Permitir PVs de este usuario" : "🔕 Bloquear PVs de este usuario"}</button>
+    <button data-um="block" class="${isBlk ? "" : "danger"}">${isBlk ? "✅ Desbloquear usuario" : "🚫 Bloquear usuario"}</button>
+    <button data-um="report" class="danger">🚩 Reportar</button>
+  `;
+  document.body.appendChild(box);
+  const rect = box.getBoundingClientRect();
+  const left = Math.max(10, Math.min(x, window.innerWidth - rect.width - 10));
+  const top = Math.max(10, Math.min(y, window.innerHeight - rect.height - 10));
+  box.style.left = left + "px";
+  box.style.top = top + "px";
+
+  $("umClose").onclick = closeUserMenu;
+  box.querySelector('[data-um="fav"]').onclick = () => {
+    closeUserMenu();
+    if (favorites.has(lowerTarget)) {
+      favorites.delete(lowerTarget);
+      saveFavorites();
+      toast(`Quitaste a ${targetUser} de favoritos`, "info");
+    } else {
+      favorites.add(lowerTarget);
+      saveFavorites();
+      toast(`⭐ Agregaste a ${targetUser} a favoritos`, "ok");
+    }
+    renderRooms();
+    if ($("onlineModal").classList.contains("show")) renderOnlineModal();
+  };
+  box.querySelector('[data-um="mention"]').onclick = () => {
+    closeUserMenu();
+    $("onlineModal").classList.remove("show");
+    insertMentionAtCursor(targetUser);
+  };
+  box.querySelector('[data-um="pv"]').onclick = () => {
+    closeUserMenu();
+    $("onlineModal").classList.remove("show");
+    initiatePVRequest(targetUser);
+  };
+  box.querySelector('[data-um="pvblock"]').onclick = () => {
+    closeUserMenu();
+    if (pvBlockedUsers.has(lowerTarget)) {
+      pvBlockedUsers.delete(lowerTarget);
+      savePvBlocked();
+      toast(`🔔 Ahora ${targetUser} puede enviarte PVs`, "ok");
+    } else {
+      pvBlockedUsers.add(lowerTarget);
+      savePvBlocked();
+      toast(`🔕 PVs bloqueados para ${targetUser}`, "info");
+    }
+  };
+  box.querySelector('[data-um="block"]').onclick = () => {
+    closeUserMenu();
+    if (blockedUsers.has(lowerTarget)) {
+      blockedUsers.delete(lowerTarget);
+      saveBlocked();
+      toast(`Desbloqueaste a ${targetUser}`, "ok");
+    } else {
+      blockedUsers.add(lowerTarget);
+      saveBlocked();
+      toast(`🚫 Bloqueaste a ${targetUser}`, "info");
+    }
+    if ($("onlineModal").classList.contains("show")) renderOnlineModal();
+  };
+  box.querySelector('[data-um="report"]').onclick = () => {
+    closeUserMenu();
+    $("onlineModal").classList.remove("show");
+    reportUser(targetUser);
+  };
+  if (canModerateTarget) {
+    box.querySelector('[data-um="mod_ban_1h"]')?.addEventListener("click", async () => {
+      closeUserMenu();
+      $("onlineModal").classList.remove("show");
+      await executeModBan({ targetName: targetUser, minutes: 60, permanent: false, source: "menú de nick" });
+    });
+    box.querySelector('[data-um="mod_ban_time"]')?.addEventListener("click", () => {
+      closeUserMenu();
+      $("onlineModal").classList.remove("show");
+      openQuickBanModal(targetUser, "60");
+    });
+    box.querySelector('[data-um="mod_ban_perm"]')?.addEventListener("click", async () => {
+      closeUserMenu();
+      $("onlineModal").classList.remove("show");
+      if (!confirm(`¿Bloquear permanentemente a ${targetUser} (nick y dispositivo)?`)) return;
+      await executeModBan({ targetName: targetUser, permanent: true, source: "menú de nick" });
+    });
+  }
+  setTimeout(() => {
+    document.addEventListener("click", function h(ev){
+      if (!box.contains(ev.target)) {
+        closeUserMenu();
+        document.removeEventListener("click", h);
+      }
+    });
+  }, 15);
+}
+
+function openReactionPicker(msgId, div){
+  const old = $("reactPick"); if (old) old.remove();
+  const box = document.createElement("div");
+  box.id = "reactPick";
+  box.style.cssText = "position:fixed;z-index:70;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:6px;display:flex;gap:4px;box-shadow:0 8px 30px rgba(0,0,0,.3)";
+  box.innerHTML = REACTIONS.map(e => `<button style="width:36px;height:36px;border-radius:8px;font-size:18px;background:none">${e}</button>`).join("");
+  document.body.appendChild(box);
+  const rect = div.getBoundingClientRect();
+  box.style.left = rect.left + "px";
+  box.style.top = (rect.top - 50) + "px";
+  box.querySelectorAll("button").forEach((b,i) => b.onclick = async () => {
+    box.remove();
+    await toggleReaction(msgId, REACTIONS[i], div);
+  });
+  setTimeout(() => document.addEventListener("click", function h(ev){ if (!box.contains(ev.target)){ box.remove(); document.removeEventListener("click", h); } }), 10);
+}
+async function toggleReaction(msgId, emoji, div){
+  if (!msgId || String(msgId).startsWith("hostess-") || String(msgId).startsWith("msg-")) return;
+  try {
+    const { data } = await sb.from("reactions").select("id").eq("message_id", msgId).eq("username", user).eq("emoji", emoji).maybeSingle();
+    if (data) await sb.from("reactions").delete().eq("id", data.id);
+    else await sb.from("reactions").insert({message_id:msgId, username:user, emoji});
+    loadReactions(msgId, div);
+  } catch(e){}
+}
+async function loadReactions(msgId, div){
+  if (!msgId || String(msgId).startsWith("hostess-") || String(msgId).startsWith("msg-")) return;
+  const { data } = await sb.from("reactions").select("emoji,username").eq("message_id", msgId);
+  const counts = {};
+  (data||[]).forEach(r => { counts[r.emoji] = counts[r.emoji] || {n:0,mine:false}; counts[r.emoji].n++; if (r.username===user) counts[r.emoji].mine = true; });
+  const wrap = div.querySelector(".reactions");
+  wrap.innerHTML = Object.entries(counts).map(([e,v]) => `<span class="r${v.mine?" mine":""}" data-e="${esc(e)}">${esc(e)} ${v.n}</span>`).join("");
+  wrap.querySelectorAll(".r").forEach(el => el.onclick = () => toggleReaction(msgId, el.dataset.e, div));
+}
+
+const EMOJIS = ["😀","😂","🤣","😊","😍","😘","😜","🤔","😎","😢","😡","🥺","😴","🤗","🙌","👍","👎","👏","🙏","💪","👋","🤝","❤️","💔","💕","🔥","✨","🎉","🎂","🌹","🍀","🌙","⭐","☀️","🍕","🍺","☕","⚽","🎵","🎮","📷","✈️","🏠","💯","🤖","🚫","🇦🇷"];
+$("emojiBtn").onclick = () => {
+  const old = $("emojiPick"); if (old){ old.remove(); return; }
+  const box = document.createElement("div");
+  box.id = "emojiPick";
+  box.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:70;width:min(360px,92vw);max-height:45dvh;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+  box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px 8px"><b style="font-size:13px">Emojis</b><button id="emojiX" style="font-size:16px;color:var(--muted)">✕</button></div><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:2px">'
+    + EMOJIS.map(e => `<button class="emj" style="border:none;background:none;font-size:22px;padding:6px 0;cursor:pointer">${e}</button>`).join("") + '</div>';
+  document.body.appendChild(box);
+  $("emojiX").onclick = () => box.remove();
+  box.querySelectorAll(".emj").forEach(el => el.onclick = () => { $("inp").value += el.textContent; $("inp").focus(); });
+};
+
+$("picBtn").onclick = () => {
+  if (!rulesAccepted()){ openRules(); return; }
+  if (!isDM(active)) return;
+  if (getDmState(dmOther(active)) !== "accepted") {
+    toast("⏳ Esperá a que acepte el privado para enviar fotos.", "err");
+    return;
+  }
+  $("fileInp").click();
+};
+$("fileInp").onchange = async e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file || !isDM(active)) return;
+  if (!file.type.startsWith("image/") || file.size > 8 * 1024 * 1024) {
+    toast("Solo imágenes de hasta 8MB", "err");
+    return;
+  }
+  try {
+    toast("Enviando foto…", "info");
+    const blob = await compress(file, 900, 0.72);
+    const path = active.replace(/[^a-z0-9]/gi,"_") + "/" + Date.now() + ".jpg";
+    const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, {contentType:"image/jpeg", upsert: true});
+    if (!error) {
+      const { data } = sb.storage.from(PHOTO_BUCKET).getPublicUrl(path);
+      if (data?.publicUrl) {
+        await sendMsg({img: data.publicUrl});
+        return;
+      }
+    }
+    const smallBlob = await compress(file, 540, 0.6);
+    const dataUrl = await blobToDataURL(smallBlob);
+    await sendMsg({img: dataUrl});
+  } catch(err){
+    try {
+      const smallBlob = await compress(file, 540, 0.6);
+      const dataUrl = await blobToDataURL(smallBlob);
+      await sendMsg({img: dataUrl});
+    } catch(e2) {
+      toast("No se pudo enviar la foto", "err");
+    }
+  }
+};
+function blobToDataURL(blob){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+}
+function compress(file, max=900, quality=0.72){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? res(b) : rej(), "image/jpeg", quality);
+    };
+    img.onerror = rej; img.src = URL.createObjectURL(file);
+  });
+}
+
+async function searchYT(q){
+  toast("🔎 Buscando en YouTube…", "info");
+  const direct = ytId(q);
+  if (direct) { sendMsg({yt:direct}); return; }
+  const insts = ["https://pipedapi.kavin.rocks","https://pipedapi.adminforge.de","https://api.piped.private.coffee","https://pipedapi.r4fo.com"];
+  for (const base of insts){
+    try {
+      const c = new AbortController(); const t = setTimeout(()=>c.abort(), 6000);
+      const r = await fetch(base + "/search?q=" + encodeURIComponent(q) + "&filter=videos", {signal:c.signal}); clearTimeout(t);
+      if (!r.ok) continue;
+      const d = await r.json();
+      const vids = (d.items||[]).filter(v => v.url && v.url.includes("watch?v=") && !v.livestream).slice(0,6);
+      if (vids.length) { showYT(vids); return; }
+    } catch(e){}
+  }
+  toast("No se pudo buscar. Pegá el link directo.", "err");
+}
+function showYT(vids){
+  const old = $("ytPick"); if (old) old.remove();
+  const box = document.createElement("div");
+  box.id = "ytPick";
+  box.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:70;width:min(420px,94vw);max-height:50dvh;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+  box.innerHTML = '<div style="display:flex;justify-content:space-between;padding:2px 4px 8px"><b style="font-size:13px">Resultados</b><button id="ytX" style="font-size:16px;color:var(--muted)">✕</button></div>'
+    + vids.map((v,i) => {
+        const id = ytId("https://www.youtube.com" + v.url) || "";
+        return `<div class="ytitem" data-i="${i}" style="display:flex;gap:8px;padding:6px;border-radius:8px;cursor:pointer"><img src="https://i.ytimg.com/vi/${esc(id)}/default.jpg" style="width:64px;border-radius:6px"><div style="font-size:13px">${esc(v.title)}<br><small style="color:var(--muted)">${esc(v.uploaderName||"")}</small></div></div>`;
+      }).join("");
+  document.body.appendChild(box);
+  $("ytX").onclick = () => box.remove();
+  box.querySelectorAll(".ytitem").forEach(el => el.onclick = () => {
+    const v = vids[+el.dataset.i]; const id = ytId("https://www.youtube.com" + v.url); box.remove();
+    if (id) sendMsg({yt:id, text:v.title.slice(0,80)});
+  });
+}
+
+$("adminBtn").onclick = () => {
+  if (!isMod()) { toast("⛔ Solo moderadores.", "err"); return; }
+  $("adminPanel").classList.add("show");
+  renderAdmin("online");
+};
+$("adminClose").onclick = () => $("adminPanel").classList.remove("show");
+document.querySelectorAll(".admin-tab").forEach(t => t.onclick = () => {
+  if (!isMod()) return;
+  document.querySelectorAll(".admin-tab").forEach(x => x.classList.remove("active"));
+  t.classList.add("active");
+  renderAdmin(t.dataset.tab);
+});
+
+async function renderAdmin(tab){
+  if (!isMod()) {
+    $("adminPanel").classList.remove("show");
+    return;
+  }
+  const c = $("adminContent"); c.innerHTML = "<div style='color:var(--muted)'>Cargando…</div>";
+  if (tab === "online"){
+    const st = chatCh?.presenceState() || {};
+    const users = new Set(); Object.values(st).forEach(a => a.forEach(p => p.user && users.add(p.user)));
+    const optionsHtml = BAN_DURATIONS.map(d => `<option value="${d.value}">${esc(d.label)}</option>`).join("");
+    c.innerHTML = [...users].map(u => {
+      const canBan = u !== user && u.toLowerCase() !== ADMIN.toLowerCase();
+      const ctrl = canBan
+        ? `<div class="ban-row-controls">
+             <select class="ban-dur-inline" data-dur-for="${esc(u)}">${optionsHtml}</select>
+             <button data-u="${esc(u)}" data-act="ban">Banear y expulsar</button>
+           </div>`
+        : "";
+      return `<div class="admin-row"><div class="info"><b>${esc(u)}</b><small>en línea</small></div>${ctrl}</div>`;
+    }).join("") || "<div style='color:var(--muted)'>Sin usuarios</div>";
+  } else if (tab === "bans"){
+    const { data, error } = await sb.from("bans").select("*");
+    if (error) {
+      c.innerHTML = `<div style="color:var(--red)">Error leyendo baneados: ${esc(error.message)}</div>`;
+      return;
+    }
+    const activeBans = [];
+    for (const b of (data || [])) {
+      if (b.hasta && new Date(b.hasta).getTime() <= Date.now()) {
+        await sb.from("bans").delete().eq("nombre", b.nombre).catch(() => {});
+      } else {
+        activeBans.push(b);
+      }
+    }
+    const helpHtml = `
+      <div class="cmd-help-box">
+        <b>⌨️ Comandos rápidos en el chat (escribí <code>/</code> para abrir el menú):</b><br>
+        <code>/ban usuario</code> (1 hora por defecto) · <code>/ban usuario razón</code><br>
+        <code>/ban usuario 30m razón</code> · <code>/ban usuario permanente razón</code> · <code>/unban usuario</code>
+      </div>
+    `;
+    const listHtml = activeBans.map(b => {
+      const isDevEntry = String(b.nombre || "").startsWith("dev:");
+      const displayTitle = isDevEntry ? `📱 Dispositivo (${esc(b.nombre.slice(4))})` : esc(b.nombre);
+      const durLabel = formatBanDurationLabel(b.hasta, b.motivo);
+      const remLabel = formatRemainingTime(b.hasta);
+      const untilTxt = b.hasta ? ` · Hasta: ${new Date(b.hasta).toLocaleString()}` : "";
+      const devBadge = (!isDevEntry && b.device_id) ? ` · 📱 Disp: ${esc(b.device_id)}` : "";
+      const audit = isAdmin
+        ? ` · Por: ${esc(b.banned_by || "moderación")}${b.banned_role ? " (" + esc(b.banned_role) + ")" : ""}${b.motivo ? " · Motivo: " + esc(b.motivo) : ""}`
+        : (b.motivo ? ` · Motivo: ${esc(b.motivo)}` : "");
+      return `<div class="admin-row"><div class="info"><b>${displayTitle}</b><small>Duración: <b>${esc(durLabel)}</b> · <b>${esc(remLabel)}</b>${esc(untilTxt)}${devBadge}${audit}</small></div><button class="ok" data-b="${esc(b.nombre)}" data-act="unban">Desbanear</button></div>`;
+    }).join("") || "<div style='color:var(--muted)'>Sin baneados activos</div>";
+    c.innerHTML = helpHtml + listHtml;
+  } else if (tab === "ops" && isAdmin){
+    const { data } = await sb.from("ops").select("*");
+    c.innerHTML = (data||[]).map(o => `<div class="admin-row"><div class="info"><b>${esc(o.nombre)}</b><small>Operador fijo</small></div><button data-o="${esc(o.nombre)}" data-act="deop">Quitar op</button></div>`).join("") + `<div style="margin-top:12px"><input id="opInput" placeholder="Nombre a hacer operador fijo" style="width:100%;padding:10px;border-radius:8px;background:var(--panel2);border:1px solid var(--border);color:var(--text)"><button class="btn primary" style="margin-top:8px;width:100%" id="addOp">Agregar operador fijo</button></div>`;
+    $("addOp")?.addEventListener("click", async () => {
+      const n = $("opInput").value.trim().toLowerCase();
+      if (!n) return;
+      await sb.from("ops").upsert({nombre:n});
+      toast(`Operador fijo "${n}" guardado`, "ok");
+      renderAdmin("ops");
+    });
+  } else if (tab === "reports"){
+    const { data } = await sb.from("reports").select("*").order("created_at", {ascending:false}).limit(30);
+    c.innerHTML = (data||[]).map(r => `<div class="admin-row"><div class="info"><b>${esc(r.reporter)} → ${esc(r.reported)}</b><small>${esc(r.reason||"")} · ${esc(r.room||"")}</small></div><button data-id="${r.id}" data-act="delReport">Resolver</button></div>`).join("") || "<div style='color:var(--muted)'>Sin reportes</div>";
+  } else if (tab === "hostess"){
+    await loadLearnedWords();
+    const listArr = [...learnedWords.entries()];
+    c.innerHTML = `
+      <div class="admin-form-box">
+        <div style="font-weight:700;margin-bottom:8px;color:var(--accent)">🤖 Enseñarle palabras ofensivas a ${esc(BOT_NAME)}</div>
+        <input id="teachWordInp" placeholder="Escribí palabra o frase ofensiva…" maxlength="60">
+        <select id="teachActionSel">
+          <option value="ban">Banear y expulsar automáticamente</option>
+          <option value="kick">Solo expulsar de la sesión</option>
+        </select>
+        <button class="btn primary" style="width:100%" id="teachWordBtn">Enseñar palabra a ${esc(BOT_NAME)}</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Palabras aprendidas (${listArr.length}):</div>
+      ${listArr.map(([k, info]) => `
+        <div class="admin-row">
+          <div class="info">
+            <b>${esc(info.word)}</b>
+            <small>Acción: ${esc(info.action)} · Detecciones: ${info.hits}${isAdmin ? " · Enseñada por: " + esc(info.added_by || "no registrado") : ""}</small>
+          </div>
+          <button data-w="${esc(k)}" data-act="delWord">Quitar</button>
+        </div>
+      `).join("") || "<div style='color:var(--muted)'>Aún no hay palabras enseñadas.</div>"}
+    `;
+    $("teachWordBtn")?.addEventListener("click", async () => {
+      const raw = $("teachWordInp").value.trim();
+      const act = $("teachActionSel").value;
+      if (flatten(raw).length < 3) {
+        toast("Ingresá una palabra de al menos 3 letras.", "err");
+        return;
+      }
+      await learnOffensiveWord(raw, act, user);
+      toast(`🤖 ${BOT_NAME} aprendió la palabra.`, "ok");
+      renderAdmin("hostess");
+    });
+  } else if (tab === "broadcast" && isAdmin){
+    c.innerHTML = `<p style="margin-bottom:12px;color:var(--muted)">Manda un anuncio en vivo a todas las salas (solo admin).</p><textarea id="bcText" placeholder="Escribe el anuncio..." style="width:100%;min-height:100px;padding:10px;border-radius:8px;background:var(--panel2);border:1px solid var(--border);color:var(--text);resize:vertical"></textarea><button class="btn primary" style="margin-top:10px;width:100%" id="sendBc">Enviar anuncio global</button>`;
+    $("sendBc").onclick = async () => {
+      const t = $("bcText").value.trim(); if (!t) return;
+      const ts = Date.now();
+      for (const r of ROOMS) {
+        const ch = channels.get(r.id) || chatCh;
+        ch?.send({type:"broadcast", event:"msg", payload:{room:r.id, username:ADMIN, role:"admin", text:"📢 " + t, ts, h:now()}});
+      }
+      toast("Anuncio enviado a todas las salas", "ok");
+      $("bcText").value = "";
+    };
+  }
+  c.querySelectorAll("button[data-act]").forEach(b => b.onclick = async () => {
+    if (!isMod()) return;
+    const act = b.dataset.act;
+    if (act === "ban"){
+      const n = b.dataset.u;
+      if (n.toLowerCase() === ADMIN.toLowerCase()) return;
+      const selEl = [...c.querySelectorAll("select[data-dur-for]")].find(s => sameUser(s.dataset.durFor, n));
+      const selVal = selEl?.value || "60";
+      await executeModBan({
+        targetName: n,
+        minutes: selVal === "perm" ? 0 : Number(selVal),
+        permanent: selVal === "perm",
+        source: "panel"
+      });
+    }
+    if (act === "unban"){ await executeModUnban(b.dataset.b); }
+    if (act === "deop" && isAdmin){ await sb.from("ops").delete().eq("nombre", b.dataset.o); toast("Quitado", "ok"); renderAdmin("ops"); }
+    if (act === "delReport"){ await sb.from("reports").delete().eq("id", b.dataset.id); renderAdmin("reports"); }
+    if (act === "delWord"){
+      const wKey = b.dataset.w;
+      learnedWords.delete(wKey);
+      try { await sb.from("bad_words").delete().eq("word", wKey); } catch(e){}
+      toast("Palabra eliminada de Hostess", "ok");
+      renderAdmin("hostess");
+    }
+  });
+}
+
+$("exitBtn").onclick = () => {
+  if (!confirm("¿Salir del chat? Se cerrará tu sesión y se borrarán los mensajes de esta sesión.")) return;
+  clearAllSessionData();
+  inboxCh = null; try { sb.removeAllChannels(); } catch(e){}
+  location.reload();
+};
+
+$("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
+function closeSidebar(){ $("sidebar").classList.remove("open"); }
+$("closeSidebarBtn").onclick = closeSidebar;
+$("sidebarBackdrop").onclick = closeSidebar;
+
+function closeActivePV(){
+  if (!isDM(active)) return;
+  const closingRoom = active;
+  const other = dmOther(closingRoom);
+  const ch = channels.get(closingRoom);
+  if (ch) {
+    try { sb.removeChannel(ch); } catch(e){}
+    channels.delete(closingRoom);
+    subscribed.delete(closingRoom);
+  }
+  const list = JSON.parse(localStorage.getItem("chat_dms") || "[]");
+  const updated = list.filter(x => x.toLowerCase() !== other.toLowerCase());
+  localStorage.setItem("chat_dms", JSON.stringify(updated));
+  dmStatus.delete(other.toLowerCase());
+  saveDmStatus();
+  if (G && G.room === closingRoom) {
+    G = null;
+    $("gameModal").classList.remove("show");
+  }
+  active = "general";
+  replyTo = null;
+  saveActiveSession();
+  seen.clear();
+  showEphemeralBanner();
+  $("typing").textContent = "";
+  renderRooms();
+  updateHeader();
+  ensureChannel("general");
+  toast(`Saliste del privado con ${other}`, "info");
+}
+$("closeDmBtn").onclick = closeActivePV;
+
+$("dmBtn").onclick = () => {
+  const other = prompt("¿Con quién querés chatear en privado?")?.trim().slice(0,20);
+  if (!other || sameUser(other, user)) return;
+  initiatePVRequest(other);
+};
+
+// ═══ JUEGOS 1v1 EN VENTANA EMERGENTE ═══
+const GAMES = {
+  ahorcado: { name: "Ahorcado" },
+  chinchon: { name: "Chinchón" },
+  escoba: { name: "Escoba del 15" },
+  tateti: { name: "Tatetí" },
+  piedra: { name: "Piedra papel o tijera" }
+};
+
+function freshState(key){
+  const other = dmOther(active);
+  if (key === "ahorcado") return {_g:key, players:[user,other], score:[0,0], phase:"set", word:"", guessed:[], lives:6, msg:user+" debe escribir la palabra secreta"};
+  if (key === "chinchon"){ const deck = chShuffle(chDeck()); return {_g:key, players:[user,other], score:[0,0], deck, hands:[deck.splice(0,7),deck.splice(0,7)], discard:[deck.pop()], turn:0, drawn:false, over:false, msg:"Turno de "+user}; }
+  if (key === "escoba"){ const deck = esShuffle(esDeck()); return {_g:key, players:[user,other], score:[0,0], deck, table:deck.splice(0,4), hands:[deck.splice(0,3),deck.splice(0,3)], turn:0, captured:[[],[]], escobas:[0,0], last:-1, over:false, msg:"Turno de "+user}; }
+  if (key === "tateti") return {_g:key, players:[user,other], score:[0,0], board:Array(9).fill(""), turn:0, over:false, msg:"Turno de "+user};
+  if (key === "piedra") return {_g:key, players:[user,other], score:[0,0], picks:[null,null], round:0, over:false, msg:"Elegí tu jugada"};
+  return {_g:key};
+}
+
+function sendState(end=false){
+  const targetRoom = G?.room || active;
+  const payload = {
+    room: targetRoom,
+    ts: Date.now(),
+    g: end ? null : G.st,
+    end: !!end
+  };
+  const ch = channels.get(targetRoom);
+  if (ch) ch.send({type:"broadcast", event:"game", payload});
+  if (isDM(targetRoom)) {
+    sendToUserInbox(dmOther(targetRoom), payload, "game");
+  }
+}
+
+function endGameLocal(){
+  G = null;
+  $("gameModal").classList.remove("show");
+}
+
+$("gameMinBtn").onclick = () => {
+  $("gameModal").classList.remove("show");
+  toast("Juego minimizado. Tocá 🎮 arriba para volver a abrirlo.", "info");
+};
+
+$("gameCloseBtn").onclick = () => {
+  if (!confirm("¿Cerrar la partida actual?")) return;
+  sendState(true);
+  endGameLocal();
+};
+
+$("gameBtn").onclick = () => {
+  if (!rulesAccepted()){ openRules(); return; }
+  if (G && G.room === active) {
+    renderGame(true);
+    return;
+  }
+  const old = $("gamepick"); if (old){ old.remove(); return; }
+  const box = document.createElement("div");
+  box.id = "gamepick";
+  box.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:175;width:min(340px,92vw);background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;padding:2px 4px 8px"><b style="font-size:13px">Juegos 1v1</b><button id="gpX" style="font-size:16px;color:var(--muted)">✕</button></div>`
+    + Object.entries(GAMES).map(([k,v]) => `<div class="gpick" data-k="${k}" style="padding:10px;border-radius:8px;cursor:pointer;font-size:14px">🎮 ${v.name}</div>`).join("");
+  document.body.appendChild(box);
+  $("gpX").onclick = () => box.remove();
+  box.querySelectorAll(".gpick").forEach(el => el.onclick = () => {
+    box.remove();
+    ensureChannel(active);
+    G = {game:el.dataset.k, room:active, st:freshState(el.dataset.k)};
+    sendState(false);
+    renderGame(true);
+  });
+};
+
+function renderGame(forceOpen=true){
+  if (!G || G.room !== active){
+    $("gameModal").classList.remove("show");
+    return;
+  }
+  const meIdx = sameUser(G.st.players[0], user) ? 0 : 1;
+  $("gameModalTitle").textContent = `🎮 ${GAMES[G.game].name} · ${G.st.score[0]} : ${G.st.score[1]}`;
+  let body = "";
+  if (G.game === "ahorcado") body = ahHTML(meIdx);
+  if (G.game === "chinchon") body = chHTML(meIdx);
+  if (G.game === "escoba") body = esHTML(meIdx);
+  if (G.game === "tateti") body = taHTML(meIdx);
+  if (G.game === "piedra") body = piHTML(meIdx);
+
+  $("gameModalBody").innerHTML = `<div class="game-status-bar">${esc(G.st.msg || "")}</div>${body}`;
+  if (forceOpen) $("gameModal").classList.add("show");
+
+  if (G.game === "ahorcado") ahBind(meIdx);
+  if (G.game === "chinchon") chBind(meIdx);
+  if (G.game === "escoba") esBind(meIdx);
+  if (G.game === "tateti") taBind(meIdx);
+  if (G.game === "piedra") piBind(meIdx);
+}
+
+// --- Tatetí ---
+function taHTML(meIdx){
+  const st = G.st;
+  const win = taWinner(st.board);
+  const myTurn = !st.over && sameUser(st.players[st.turn], user);
+  return `<div style="display:grid;grid-template-columns:repeat(3,68px);gap:6px;justify-content:center">`
+    + st.board.map((c,i) => `<button class="tac" data-i="${i}" ${c||!myTurn?"disabled":""} style="width:68px;height:68px;font-size:30px;font-weight:700;border-radius:12px;background:var(--bg);border:1px solid var(--border);color:var(--text)${win?.includes(i)?";background:var(--active);border-color:var(--accent)":""}">${c}</button>`).join("") + `</div>`
+    + (st.over ? `<div style="text-align:center;margin-top:14px"><button id="gagain" class="btn primary">Revancha</button></div>` : "");
+}
+function taWinner(b){
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for (const l of lines) if (b[l[0]] && b[l[0]]===b[l[1]] && b[l[1]]===b[l[2]]) return l;
+  return null;
+}
+function taBind(meIdx){
+  const st = G.st;
+  document.querySelectorAll(".tac").forEach(el => el.onclick = () => {
+    if (st.over || !sameUser(st.players[st.turn], user)) return;
+    const i = +el.dataset.i; if (st.board[i]) return;
+    st.board[i] = meIdx === 0 ? "X" : "O";
+    const w = taWinner(st.board);
+    if (w){ st.over = true; st.score[meIdx]++; st.msg = "🏆 " + user + " ganó"; }
+    else if (st.board.every(c => c)){ st.over = true; st.msg = "Empate"; }
+    else { st.turn = 1 - st.turn; st.msg = "Turno de " + st.players[st.turn]; }
+    sendState(false); renderGame(true);
+  });
+  $("gagain")?.addEventListener("click", () => { const pl = G.st.players, sc = G.st.score; G.st = freshState("tateti"); G.st.players = pl; G.st.score = sc; sendState(false); renderGame(true); });
+}
+
+// --- Piedra papel o tijera ---
+function piHTML(meIdx){
+  const st = G.st;
+  const my = st.picks[meIdx];
+  return `<div style="text-align:center">`
+    + (my ? `<div style="font-size:46px;margin:8px 0">${my}</div><div style="font-size:13px;color:var(--muted)">Esperando al rival…</div>` :
+       `<div style="display:flex;gap:12px;justify-content:center">${["✊","✋","✌️"].map(e => `<button class="pic" data-p="${e}" style="width:68px;height:68px;font-size:32px;border-radius:14px;background:var(--bg);border:1px solid var(--border)">${e}</button>`).join("")}</div>`)
+    + (st.over ? `<div style="margin-top:14px"><button id="gagain" class="btn primary">Revancha</button></div>` : "")
+    + `</div>`;
+}
+function piBind(meIdx){
+  const st = G.st;
+  document.querySelectorAll(".pic").forEach(el => el.onclick = () => {
+    if (st.over || st.picks[meIdx]) return;
+    st.picks[meIdx] = el.dataset.p;
+    if (st.picks[0] && st.picks[1]){
+      const r = piResult(st.picks[0], st.picks[1]);
+      if (r === 0){ st.msg = "Empate (" + st.picks[0] + " vs " + st.picks[1] + ") · Jugá de nuevo"; st.picks = [null,null]; }
+      else { st.over = true; const w = r === 1 ? 0 : 1; st.score[w]++; st.msg = "🏆 " + st.players[w] + " ganó (" + st.picks[0] + " vs " + st.picks[1] + ")"; }
+    } else st.msg = "Esperando al rival…";
+    sendState(false); renderGame(true);
+  });
+  $("gagain")?.addEventListener("click", () => { const pl = G.st.players, sc = G.st.score; G.st = freshState("piedra"); G.st.players = pl; G.st.score = sc; sendState(false); renderGame(true); });
+}
+function piResult(a,b){
+  if (a === b) return 0;
+  if ((a==="✊"&&b==="✌️")||(a==="✋"&&b==="✊")||(a==="✌️"&&b==="✋")) return 1;
+  return 2;
+}
+
+// --- Ahorcado ---
+const AH_LETTERS = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+function normalizeSpanishLetters(str){
+  return String(str || "")
+    .trim()
+    .toLowerCase()
+    .replace(/ñ/g, "__enie__")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/__enie__/g, "ñ")
+    .replace(/[^a-zñ]/g, "")
+    .toUpperCase();
+}
+
+function ahHTML(meIdx){
+  const st = G.st;
+  if (st.phase === "set"){
+    if (!sameUser(st.players[0], user)) {
+      return `<div style="text-align:center;color:var(--muted);padding:14px 0">Esperando que <b>${esc(st.players[0])}</b> escriba la palabra…</div>`;
+    }
+    return `
+      <div style="text-align:center">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Usá el teclado del teléfono para escribir una palabra (solo letras):</div>
+        <div class="game-kbd-row">
+          <input id="ahw" class="game-kbd-inp" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="Escribí la palabra…" maxlength="20" style="width:65%">
+          <button id="ahok" class="btn primary" type="button">Fijar</button>
+        </div>
+      </div>`;
+  }
+
+  const done = st.phase === "done";
+  const isGuesser = sameUser(st.players[1], user);
+  const maskedWord = st.word.split("").map(c => (done || st.guessed.includes(c)) ? c : "▢").join(" ");
+
+  return `
+    <div style="text-align:center;font-size:26px;letter-spacing:4px;font-weight:700;margin:6px 0">${maskedWord}</div>
+    <div style="text-align:center;color:var(--muted);font-size:12px;margin-bottom:8px">Vidas restantes: <b>${st.lives}</b></div>
+    ${(!done && isGuesser) ? `
+      <div class="game-kbd-row" style="margin-bottom:10px">
+        <input id="ahKeyInp" class="game-kbd-inp" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="1" placeholder="Tipeá una letra con el teclado…" style="width:100%">
+      </div>
+    ` : ""}
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">
+      ${AH_LETTERS.map(L => `<button type="button" class="ahl" data-l="${L}" ${st.guessed.includes(L)||done||!isGuesser?"disabled":""} style="padding:8px 4px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:700;opacity:${st.guessed.includes(L)?".35":"1"}">${L}</button>`).join("")}
+    </div>
+    ${done ? `<div style="text-align:center;margin-top:14px"><button id="gagain" class="btn primary">Revancha</button></div>` : ""}
+  `;
+}
+
+function submitAhorcadoWord(){
+  const st = G.st;
+  if (!st || st.phase !== "set" || !sameUser(st.players[0], user)) return;
+  const cleanWord = normalizeSpanishLetters($("ahw")?.value || "");
+  if (cleanWord.length < 2) {
+    toast("Escribí una palabra de al menos 2 letras.", "err");
+    return;
+  }
+  st.word = cleanWord;
+  st.phase = "play";
+  st.msg = "Adiviná la palabra, " + st.players[1];
+  sendState(false);
+  renderGame(true);
+}
+
+function guessAhorcadoLetter(rawLetter){
+  const st = G.st;
+  if (!st || st.phase !== "play" || !sameUser(st.players[1], user)) return;
+  const L = normalizeSpanishLetters(rawLetter).slice(0, 1);
+  if (!L || !AH_LETTERS.includes(L)) return;
+  if (st.guessed.includes(L)) {
+    toast(`Ya probaste la letra ${L}`, "info");
+    return;
+  }
+  st.guessed.push(L);
+  if (st.word.includes(L)){
+    if (st.word.split("").every(c => st.guessed.includes(c))){
+      st.phase = "done";
+      st.score[1]++;
+      st.msg = "🏆 ¡Adivinó " + st.players[1] + "! Era: " + st.word;
+    } else {
+      st.msg = "✅ ¡Bien! Está la letra " + L;
+    }
+  } else {
+    st.lives--;
+    if (st.lives <= 0){
+      st.phase = "done";
+      st.score[0]++;
+      st.msg = "💀 Ganó " + st.players[0] + ". La palabra era: " + st.word;
+    } else {
+      st.msg = "❌ No está la letra " + L + " · Quedan " + st.lives + " vidas";
+    }
+  }
+  sendState(false);
+  renderGame(true);
+}
+
+function ahBind(meIdx){
+  const st = G.st;
+  if (st.phase === "set" && sameUser(st.players[0], user)) {
+    const inp = $("ahw");
+    setTimeout(() => inp?.focus(), 60);
+    $("ahok")?.addEventListener("click", submitAhorcadoWord);
+    inp?.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); submitAhorcadoWord(); }
+    });
+  }
+  if (st.phase === "play" && sameUser(st.players[1], user)) {
+    const keyInp = $("ahKeyInp");
+    setTimeout(() => keyInp?.focus(), 60);
+    keyInp?.addEventListener("input", () => {
+      const val = keyInp.value;
+      keyInp.value = "";
+      if (val) guessAhorcadoLetter(val);
+    });
+  }
+  document.querySelectorAll(".ahl").forEach(el => {
+    el.onclick = () => guessAhorcadoLetter(el.dataset.l);
+  });
+  $("gagain")?.addEventListener("click", () => {
+    const pl = [G.st.players[1], G.st.players[0]];
+    const sc = [G.st.score[1], G.st.score[0]];
+    G.st = freshState("ahorcado");
+    G.st.players = pl;
+    G.st.score = sc;
+    G.st.msg = pl[0] + " debe escribir la palabra secreta";
+    sendState(false);
+    renderGame(true);
+  });
+}
+
+// --- Chinchón ---
+const CH_SUITS = ["🪙","🏆","⚔️","🪵"];
+const CH_LABEL = {1:"A",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",10:"S",11:"C",12:"R"};
+function chDeck(){ const d=[]; for(let s=0;s<4;s++) for(const v of [1,2,3,4,5,6,7,10,11,12]) d.push({v,s}); return d; }
+function chShuffle(d){ for(let i=d.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [d[i],d[j]]=[d[j],d[i]]; } return d; }
+function chValid(cs){ if (!cs.length) return true; cs = cs.slice().sort((a,b)=>a.v-b.v); const c0=cs[0]; const same=cs.filter(c=>c.v===c0.v); if (same.length>=3 && chValid(cs.filter(c=>c.v!==c0.v))) return true; const sv=cs.filter(c=>c.s===c0.s).map(c=>c.v); const run=[c0.v]; while(sv.includes(run[run.length-1]+1)) run.push(run[run.length-1]+1); for(let l=3;l<=run.length;l++){ const take=run.slice(0,l); if (chValid(cs.filter(c=>!(c.s===c0.s&&take.includes(c.v))))) return true; } return false; }
+function chHTML(meIdx){
+  const st = G.st; const top = st.discard[st.discard.length-1];
+  const myTurn = sameUser(st.players[st.turn], user) && !st.over;
+  let ctrl = "";
+  if (myTurn){
+    if (!st.drawn) ctrl = `<button id="chdraw" class="btn">Mazo (${st.deck.length})</button> <button id="chtake" class="btn">Tomar ${CH_LABEL[top.v]}${CH_SUITS[top.s]}</button> <button id="chclose" class="btn primary">Cerrar</button>`;
+    else ctrl = `<div style="color:var(--muted);font-size:12px">Tocá una carta para descartar</div>`;
+  }
+  return `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;text-align:center">Mazo: ${st.deck.length} · Descarte: <b>${CH_LABEL[top.v]}${CH_SUITS[top.s]}</b></div><div style="margin-bottom:10px;text-align:center">${ctrl}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${st.hands[meIdx].map((c,i) => `<button class="chc" data-i="${i}" ${myTurn&&st.drawn?"":"disabled"} style="padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-weight:700">${CH_LABEL[c.v]}${CH_SUITS[c.s]}</button>`).join("")}</div>` + (st.over?`<div style="text-align:center;margin-top:14px"><button id="gagain" class="btn primary">Revancha</button></div>`:"");
+}
+function chBind(meIdx){
+  const st = G.st;
+  $("chdraw")?.addEventListener("click", () => { if (!st.deck.length){ const t=st.discard.pop(); st.deck=chShuffle(st.discard); st.discard=[t]; } st.hands[meIdx].push(st.deck.pop()); st.drawn = true; sendState(false); renderGame(true); });
+  $("chtake")?.addEventListener("click", () => { st.hands[meIdx].push(st.discard.pop()); st.drawn = true; sendState(false); renderGame(true); });
+  $("chclose")?.addEventListener("click", () => { const h=st.hands[meIdx]; if (h.length!==7) return; if (chValid(h)){ const dw=st.hands[1-meIdx].reduce((a,c)=>a+c.v,0); st.score[meIdx] += dw===0?2:1; st.over=true; st.msg="🏁 Cerró " + user; } else { st.score[1-meIdx]++; st.over=true; st.msg="❌ Cierre inválido"; } sendState(false); renderGame(true); });
+  document.querySelectorAll(".chc").forEach(el => el.onclick = () => { if (st.over || !sameUser(st.players[st.turn], user) || !st.drawn) return; st.discard.push(st.hands[meIdx].splice(+el.dataset.i,1)[0]); st.drawn=false; st.turn=1-st.turn; st.msg="Turno de "+st.players[st.turn]; sendState(false); renderGame(true); });
+  $("gagain")?.addEventListener("click", () => { const pl=G.st.players, sc=G.st.score; G.st=freshState("chinchon"); G.st.players=pl; G.st.score=sc; sendState(false); renderGame(true); });
+}
+
+// --- Escoba del 15 ---
+function esValue(c){ return c.v<=7 ? c.v : (c.v===10?8:c.v===11?9:10); }
+function esDeck(){ const d=[]; for(let s=0;s<4;s++) for(const v of [1,2,3,4,5,6,7,10,11,12]) d.push({v,s}); return d; }
+function esShuffle(d){ return chShuffle(d); }
+function esFind(t, c){ const tv=t.map(esValue), cv=esValue(c); let best=null; for(let m=1;m<(1<<t.length);m++){ let sum=cv,cnt=0,idx=[]; for(let i=0;i<t.length;i++) if(m&(1<<i)){ sum+=tv[i]; cnt++; idx.push(i); } if(sum===15&&(!best||cnt>best.length)) best=idx; } return best; }
+function esHTML(meIdx){
+  const st = G.st;
+  const myTurn = sameUser(st.players[st.turn], user) && !st.over;
+  return `<div style="font-size:12px;color:var(--muted);text-align:center">Mesa (${st.table.length}) · Mazo: ${st.deck.length} · Escobas: ${st.escobas[0]}-${st.escobas[1]}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0">${st.table.map(c=>`<span style="padding:7px 9px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-weight:700">${CH_LABEL[c.v]}${CH_SUITS[c.s]}</span>`).join("")}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${st.hands[meIdx].map((c,i)=>`<button class="esc" data-i="${i}" ${myTurn?"":"disabled"} style="padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-weight:700">${CH_LABEL[c.v]}${CH_SUITS[c.s]}</button>`).join("")}</div>` + (st.over?`<div style="text-align:center;margin-top:14px"><button id="gagain" class="btn primary">Revancha</button></div>`:"");
+}
+function esDealOrEnd(st){
+  if (st.hands[0].length || st.hands[1].length) return;
+  if (st.deck.length >= 6){ st.hands[0]=st.deck.splice(0,3); st.hands[1]=st.deck.splice(0,3); st.msg = "Reparto · turno de " + st.players[st.turn]; return; }
+  if (st.last >= 0){ st.captured[st.last].push(...st.table); st.table=[]; }
+  const pts = [st.escobas[0], st.escobas[1]];
+  if (st.captured[0].length > st.captured[1].length) pts[0]++; else if (st.captured[1].length > st.captured[0].length) pts[1]++;
+  const o0 = st.captured[0].filter(c=>c.s===0).length, o1 = st.captured[1].filter(c=>c.s===0).length;
+  if (o0 > o1) pts[0]++; else if (o1 > o0) pts[1]++;
+  const s0 = st.captured[0].filter(c=>c.v===7).length, s1 = st.captured[1].filter(c=>c.v===7).length;
+  if (s0 > s1) pts[0]++; else if (s1 > s0) pts[1]++;
+  const w = pts[0]===pts[1] ? -1 : (pts[0]>pts[1]?0:1);
+  if (w>=0) st.score[w]++;
+  st.over = true; st.msg = "🧹 " + pts[0] + " a " + pts[1];
+}
+function esBind(meIdx){
+  const st = G.st;
+  document.querySelectorAll(".esc").forEach(el => el.onclick = () => {
+    if (st.over || !sameUser(st.players[st.turn], user)) return;
+    const card = st.hands[meIdx].splice(+el.dataset.i, 1)[0]; const sub = esFind(st.table, card);
+    if (sub){ st.captured[meIdx].push(card, ...sub.map(x => st.table[x])); const t = new Set(sub); st.table = st.table.filter((_,x) => !t.has(x)); st.last = meIdx; if (!st.table.length){ st.escobas[meIdx]++; st.msg = "🧹 Escoba de " + user; } } else st.table.push(card);
+    esDealOrEnd(st);
+    if (!st.over){ st.turn = 1-st.turn; st.msg = "Turno de " + st.players[st.turn]; }
+    sendState(false); renderGame(true);
+  });
+  $("gagain")?.addEventListener("click", () => { const pl=G.st.players, sc=G.st.score; G.st=freshState("escoba"); G.st.players=pl; G.st.score=sc; sendState(false); renderGame(true); });
+}
+
+async function restoreSessionIfExists(){
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    if (!saved?.user) return false;
+
+    const savedIsAdmin = Boolean(saved.isAdmin) && String(saved.user).trim().toLowerCase() === ADMIN.toLowerCase();
+    if (!savedIsAdmin) {
+      const banRec = await getBanRecord(saved.user);
+      if (banRec) {
+        clearAllSessionData();
+        return false;
+      }
+    }
+
+    user = String(saved.user).trim().slice(0, 20);
+    isAdmin = savedIsAdmin;
+    const freshOp = await checkIsOp(user);
+    isOp = Boolean(freshOp || saved.isOp);
+    isRegisteredNick = Boolean(saved.isRegisteredNick || isAdmin);
+    active = saved.active || "general";
+    sessionStart = 0;
+    hostessSaidHello = false;
+
+    if (localStorage.getItem("chat_rules_ok") === "1") {
+      sessionStorage.setItem("chat_rules_ok", "1");
+    }
+
+    $("login").style.display = "none";
+    setupUI();
+    return true;
+  } catch(e){
+    return false;
+  }
+}
+
+restoreSessionIfExists();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
